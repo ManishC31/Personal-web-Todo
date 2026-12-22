@@ -24,7 +24,13 @@ form.addEventListener('submit', async (e) => {
     return;
   }
   $('submit').disabled = true;
-  await addTodo({ title, due, projectId: INBOX_ID });
+  try {
+    await addTodo({ title, due, projectId: INBOX_ID });
+  } catch (err) {
+    $('submit').disabled = false;
+    document.querySelector('.popup-actions .muted').textContent = err.message;
+    return;
+  }
   $('submit').textContent = 'Added';
   setTimeout(() => window.close(), 400);
 });

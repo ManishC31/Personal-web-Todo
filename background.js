@@ -1,5 +1,5 @@
 // Service worker: right-click menus, due-date reminders and the toolbar badge.
-import { STORAGE_KEY, load, addTodo, updateTodo, reminderTime, todayStr, isWebUrl } from './storage.js';
+import { todosChanged, archiveRemoved, load, addTodo, updateTodo, reminderTime, todayStr, isWebUrl } from './storage.js';
 
 const ALARM_PREFIX = 'todo:';
 const REFRESH_ALARM = 'refresh';
@@ -31,9 +31,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (fields) addTodo(fields);
 });
 
-// Re-sync badge and alarms whenever the data changes (from any page).
-chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[STORAGE_KEY]) refresh();
+// Re-sync badge and alarms whenever the data changes (from any page or another device).
+// Finished tasks another device archived (removed from sync) are kept here too.
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area === 'sync') await archiveRemoved(changes).catch(console.error);
+  if (todosChanged(changes, area)) refresh();
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {

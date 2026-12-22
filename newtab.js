@@ -1,5 +1,5 @@
 import {
-  STORAGE_KEY, NEWTAB_KEY, BG_KEY, INBOX_ID, MAX_SHORTCUTS,
+  todosChanged, newTabChanged, syncBytesInUse, SYNC_QUOTA, BG_KEY, INBOX_ID, MAX_SHORTCUTS,
   load, addTodo, updateTodo, deleteTodo, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
   todayStr, addDays, dueStatus, sortTodos, normalizeUrl, isWebUrl, uid,
 } from './storage.js';
@@ -553,6 +553,9 @@ $('#nt-settings-btn').addEventListener('click', () => {
   form.elements.showShortcuts.checked = settings.showShortcuts;
   form.elements.bgDim.value = settings.bgDim;
   form.elements.bgBlur.value = settings.bgBlur;
+  syncBytesInUse().then((bytes) => {
+    $('#nt-sync-usage').textContent = `Tasks, shortcuts and settings sync with your Chrome profile: ${(bytes / 1024).toFixed(1)} KB of ${SYNC_QUOTA / 1024} KB used. The background image stays on this device.`;
+  });
   openDialog($('#nt-settings'));
 });
 
@@ -623,22 +626,24 @@ async function importChromeShortcuts() {
   toast(`Added ${Math.min(added.length, room)} shortcuts from Chrome`);
 }
 
+// Storage errors (e.g. Chrome Sync full) are shown instead of failing silently.
+window.addEventListener('unhandledrejection', (e) => toast(e.reason?.message || String(e.reason)));
+
 // ---- Sync with other tabs / the side panel ----------------------------------------
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== 'local') return;
-  if (changes[STORAGE_KEY]) {
+  if (todosChanged(changes, area)) {
     data = await load();
     renderBoard();
   }
-  if (changes[NEWTAB_KEY] && !$('#shortcut-dialog').open) {
+  if (newTabChanged(changes, area) && !$('#shortcut-dialog').open) {
     settings = await loadNewTab();
     applyLayout();
     applyBackground();
     renderShortcuts();
     renderBoard();
   }
-  if (changes[BG_KEY]) {
+  if (area === 'local' && changes[BG_KEY]) {
     bgImage = await loadBgImage();
     applyBackground();
   }

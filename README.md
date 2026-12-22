@@ -1,7 +1,8 @@
 # Local Todo: a Chrome extension
 
-Organize your work and todos inside the browser. No account, no login and no servers: everything is saved in
-Chrome's local extension storage (`chrome.storage.local`) on this computer only.
+Organize your work and todos inside the browser. No account and no login of its own: tasks, shortcuts and settings
+are saved in Chrome's extension sync storage (`chrome.storage.sync`), so Chrome Sync keeps them the same on every
+device signed in to your Chrome profile. Without Chrome Sync they simply stay on this computer.
 
 ## Install (about 1 minute)
 
@@ -11,6 +12,27 @@ Chrome's local extension storage (`chrome.storage.local`) on this computer only.
 4. Pin **Local Todo** from the puzzle-piece menu so its icon stays in the toolbar.
 
 After you edit any file, click the reload icon on the extension's card in `chrome://extensions`.
+
+### On your other devices
+
+Chrome doesn't install unpacked extensions on other devices for you. On each device, get this folder (for example
+`git clone` the repo) and load it as above. The manifest has a fixed `key`, so the extension has the same ID
+(`ahfcomncheckmihjjnjnjheejnpadifh`) everywhere, which is what lets the devices share their data. Turn on Chrome Sync
+with **Extensions** (or **Sync everything**) in Chrome's settings.
+
+## Syncing
+
+- **What syncs:** tasks, projects, shortcuts and new tab settings. Changes reach your other devices within seconds,
+  and open pages update by themselves.
+- **What stays on each device:** the background image (too big to sync), and finished tasks older than 30 days. To
+  stay under Chrome Sync's limit of about 100 KB, old finished tasks move into this device's own storage. They still
+  show in the Older column. If sync fills up anyway, all finished tasks move to this device; if it's still full, you
+  get a message asking you to delete some tasks. ⚙ shows how much you use.
+- **Conflicts:** each task syncs on its own, so changes to different tasks on different devices never clash. If the
+  same task is changed on two devices at once, the last change wins.
+- **Upgrading from 1.x (local only):** 2.0 has a new fixed ID, so Chrome treats it as a new extension and can't see
+  the old data. Before reloading: side panel → ⚙ → **Export backup**. Then remove the old Local Todo, load this
+  folder again, and use **Import backup**. Pick the background image again.
 
 ## Using it
 
@@ -83,7 +105,8 @@ After you edit any file, click the reload icon on the extension's card in `chrom
 
 ## Backups
 
-Removing the extension deletes its storage. In the side panel, use **⚙ → Export backup** to save a `.json` file
+Removing the extension deletes this device's copy (synced data stays on your other devices). In the side panel, use
+**⚙ → Export backup** to save a `.json` file
 (tasks, projects, new tab shortcuts and layout), and **Import backup** to restore or merge it, for example on another
 computer.
 
@@ -105,7 +128,7 @@ icons/           toolbar and store icons
 
 ## Permissions and why
 
-`storage` / `unlimitedStorage` save your data locally · `sidePanel` provides the panel · `contextMenus` adds the
+`storage` / `unlimitedStorage` save your data (synced, plus local for the background and archive) · `sidePanel` provides the panel · `contextMenus` adds the
 right-click entries · `alarms` + `notifications` send reminders · `tabs` reads the current tab's title and URL when you
 save it · `favicon` shows site icons next to links · `topSites` (optional) is requested only when you click
 "Add my most visited sites".

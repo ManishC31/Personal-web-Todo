@@ -1,5 +1,5 @@
 import {
-  STORAGE_KEY, INBOX_ID, PRIORITIES, PROJECT_COLORS,
+  todosChanged, syncBytesInUse, SYNC_QUOTA, INBOX_ID, PRIORITIES, PROJECT_COLORS,
   load, addTodo, updateTodo, deleteTodo, deleteTodos,
   addProject, updateProject, deleteProject, exportData, importData,
   todayStr, addDays, dueStatus, sortTodos, isWebUrl, normalizeUrl,
@@ -367,9 +367,9 @@ $('#search').addEventListener('input', (e) => {
 });
 
 $('#open-settings').addEventListener('click', async () => {
-  const bytes = await chrome.storage.local.getBytesInUse(STORAGE_KEY);
+  const bytes = await syncBytesInUse();
   const n = state.data.todos.length;
-  $('#usage').textContent = `${n} task${n === 1 ? '' : 's'} in ${state.data.projects.length} project${state.data.projects.length === 1 ? '' : 's'} · ${(bytes / 1024).toFixed(1)} KB used`;
+  $('#usage').textContent = `${n} task${n === 1 ? '' : 's'} in ${state.data.projects.length} project${state.data.projects.length === 1 ? '' : 's'}. Chrome Sync: ${(bytes / 1024).toFixed(1)} KB of ${SYNC_QUOTA / 1024} KB used.`;
   openDialog($('#settings-dialog'));
 });
 
@@ -423,6 +423,8 @@ document.addEventListener('focusout', () => {
   });
 });
 
+window.addEventListener('unhandledrejection', (e) => toast(e.reason?.message || String(e.reason)));
+
 // ---- Data sync ---------------------------------------------------------------------
 
 async function reload() {
@@ -431,7 +433,7 @@ async function reload() {
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[STORAGE_KEY]) reload();
+  if (todosChanged(changes, area)) reload();
 });
 
 // Re-render after midnight so Today/overdue labels stay right.
