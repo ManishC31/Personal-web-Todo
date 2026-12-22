@@ -87,6 +87,8 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
   Chrome doesn't let extensions read the background set in Chrome's own theme or "Customize Chrome" panel. To use
   the same picture, pick that image file here.
 - You can hide the shortcuts (⚙ → *Show shortcuts*) or the task board (⚙ → *Show tasks by day*).
+- **Delete all tasks:** ⚙ → **Delete all tasks**, then click again within 5 seconds to confirm. It removes every task
+  on all your synced devices (including old finished ones); projects, shortcuts and settings stay. It can't be undone.
 - There's no search box on purpose: type in the address bar to search, as you would on any page.
 - The first time you open a new tab after installing, Chrome asks whether to keep the change. Choose **Keep it**.
   To go back to Chrome's page, remove or turn off the extension.

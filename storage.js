@@ -207,6 +207,13 @@ async function writeData(next, { all, archive }, archiveAllDone = false) {
 // Another device removed a finished task from sync to archive it: keep a copy here
 // too, unless it was deleted on purpose. Called by the background worker.
 export async function archiveRemoved(changes) {
+  // "Delete all tasks" on any device: clear this device's archive too, archive nothing.
+  if (changes.clearedAt?.newValue) {
+    await withLock(() => local.remove(ARCHIVE_KEY));
+    return;
+  }
+  const { clearedAt } = await sync.get('clearedAt');
+  if (clearedAt && Date.now() - clearedAt < 120_000) return;
   const deleted = new Set(changes.deleted?.newValue || (await sync.get('deleted')).deleted || []);
   const incoming = [];
   for (const [key, c] of Object.entries(changes)) {
@@ -319,6 +326,23 @@ export const deleteTodo = (id) =>
   mutate((d) => {
     d.todos = d.todos.filter((t) => t.id !== id);
   });
+
+// Deletes every task on this device and, through sync, on all others. Projects stay.
+export async function deleteAllTodos() {
+  await ready();
+  return withLock(async () => {
+    const all = await sync.get(null);
+    const keys = Object.keys(all).filter(isTodoKey);
+    try {
+      await sync.set({ clearedAt: Date.now(), deleted: [] }); // first, so other devices don't archive
+      if (keys.length) await sync.remove(keys);
+    } catch (err) {
+      throw friendlyError(err);
+    }
+    await local.remove(ARCHIVE_KEY);
+    return keys.length;
+  });
+}
 
 export const deleteTodos = (ids) =>
   mutate((d) => {

@@ -1,6 +1,6 @@
 import {
   todosChanged, newTabChanged, syncBytesInUse, SYNC_QUOTA, BG_KEY, INBOX_ID, MAX_SHORTCUTS,
-  load, addTodo, updateTodo, deleteTodo, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
+  load, addTodo, updateTodo, deleteTodo, deleteAllTodos, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
   todayStr, addDays, dueStatus, sortTodos, normalizeUrl, isWebUrl, uid,
 } from './storage.js';
 import { $, h, formatTime, hostname, faviconUrl, toast, openDialog } from './ui.js';
@@ -574,6 +574,49 @@ $('#nt-settings form').addEventListener('change', (e) => {
   else if (name === 'showTodos') updateSettings({ showTodos: e.target.checked });
   else if (name === 'showShortcuts') updateSettings({ showShortcuts: e.target.checked });
 });
+
+// Delete all tasks: the first click arms the button, a second click within a few
+// seconds deletes. Removes them on every synced device; projects, shortcuts and
+// settings stay.
+{
+  const btn = $('#nt-delete-all');
+  let armedUntil = 0;
+  let timer = 0;
+  const reset = () => {
+    armedUntil = 0;
+    btn.classList.remove('danger-fill');
+    btn.textContent = 'Delete all tasks';
+  };
+  btn.addEventListener('click', async () => {
+    const count = data.todos.length;
+    if (!count) {
+      toast('There are no tasks to delete');
+      return;
+    }
+    if (Date.now() > armedUntil) {
+      armedUntil = Date.now() + 5000;
+      btn.classList.add('danger-fill');
+      btn.textContent = `Click again to delete all ${count} task${count === 1 ? '' : 's'}`;
+      clearTimeout(timer);
+      timer = setTimeout(reset, 5000);
+      return;
+    }
+    clearTimeout(timer);
+    reset();
+    btn.disabled = true;
+    try {
+      await deleteAllTodos();
+      expandedIds.clear();
+      toast(`Deleted ${count} task${count === 1 ? '' : 's'}`);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('#nt-settings').addEventListener('close', () => {
+    clearTimeout(timer);
+    reset();
+  });
+}
 
 $('#nt-import-top').addEventListener('click', async () => {
   // Optional permission, asked for only when you use this button.
