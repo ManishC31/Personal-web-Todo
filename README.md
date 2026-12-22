@@ -64,7 +64,7 @@ After you edit any file, click the reload icon on the extension's card in `chrom
   original file.
   Chrome doesn't let extensions read the background set in Chrome's own theme or "Customize Chrome" panel. To use
   the same picture, pick that image file here.
-- You can also hide the task board (⚙ → *Show tasks by day*).
+- You can hide the shortcuts (⚙ → *Show shortcuts*) or the task board (⚙ → *Show tasks by day*).
 - There's no search box on purpose: type in the address bar to search, as you would on any page.
 - The first time you open a new tab after installing, Chrome asks whether to keep the change. Choose **Keep it**.
   To go back to Chrome's page, remove or turn off the extension.

@@ -176,6 +176,7 @@ export function normalizeNewTab(raw) {
     shortcuts: (Array.isArray(raw?.shortcuts) ? raw.shortcuts : []).map(cleanShortcut).filter(Boolean).slice(0, MAX_SHORTCUTS),
     position: SHORTCUT_POSITIONS.includes(raw?.position) ? raw.position : 'top',
     showTodos: raw?.showTodos !== false,
+    showShortcuts: raw?.showShortcuts !== false,
     bgDim: clampNum(raw?.bgDim, 0, 70, 25), // % darkening over the background image
     bgBlur: clampNum(raw?.bgBlur, 0, 20, 0), // px
   };

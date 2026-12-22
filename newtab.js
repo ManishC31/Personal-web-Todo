@@ -82,6 +82,7 @@ $('#bg-remove').addEventListener('click', async () => {
 function applyLayout() {
   $('#nt-layout').className = `nt-layout pos-${settings.position}${settings.showTodos ? '' : ' no-todos'}`;
   $('#nt-board').hidden = !settings.showTodos;
+  $('#nt-shortcuts').hidden = !settings.showShortcuts;
 }
 
 async function updateSettings(patch) {
@@ -533,6 +534,7 @@ $('#nt-settings-btn').addEventListener('click', () => {
   const form = $('#nt-settings form');
   form.elements.position.value = settings.position;
   form.elements.showTodos.checked = settings.showTodos;
+  form.elements.showShortcuts.checked = settings.showShortcuts;
   form.elements.bgDim.value = settings.bgDim;
   form.elements.bgBlur.value = settings.bgBlur;
   openDialog($('#nt-settings'));
@@ -551,6 +553,7 @@ $('#nt-settings form').addEventListener('change', (e) => {
   if (name === 'bgDim' || name === 'bgBlur') updateSettings({ [name]: Number(e.target.value) });
   else if (name === 'position') updateSettings({ position: e.target.value });
   else if (name === 'showTodos') updateSettings({ showTodos: e.target.checked });
+  else if (name === 'showShortcuts') updateSettings({ showShortcuts: e.target.checked });
 });
 
 $('#nt-import-top').addEventListener('click', async () => {

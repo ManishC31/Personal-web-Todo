@@ -148,7 +148,7 @@ main { flex: 1; padding: 0 12px 28px; }
   overflow-wrap: anywhere; white-space: pre-line; font-size: 13.5px;
 }
 .todo .title:focus-visible { outline: 2px solid var(--accent); border-radius: 3px; }
-.todo.done .title { text-decoration: line-through; color: var(--muted); }
+.todo.done .title { color: var(--muted); }
 
 .meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px;

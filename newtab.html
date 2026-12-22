@@ -15,7 +15,7 @@
   </button>
 
   <main id="nt-layout" class="nt-layout pos-top">
-    <section class="nt-shortcuts" aria-label="Shortcuts">
+    <section class="nt-shortcuts" id="nt-shortcuts" aria-label="Shortcuts">
       <div id="shortcuts" class="shortcut-grid"></div>
     </section>
 
@@ -90,6 +90,7 @@
         <label class="range-row">Dim <input type="range" name="bgDim" min="0" max="70" step="5"></label>
         <label class="range-row">Blur <input type="range" name="bgBlur" min="0" max="20" step="1"></label>
       </fieldset>
+      <label class="check-row"><input type="checkbox" name="showShortcuts"> Show shortcuts</label>
       <label class="check-row"><input type="checkbox" name="showTodos"> Show tasks by day</label>
       <div class="stack">
         <button type="button" id="nt-import-top">Add my most visited sites</button>

@@ -28,6 +28,7 @@ html, body.newtab { height: 100%; }
 .pos-right { padding-top: 56px; } /* room for the settings button */
 
 .nt-shortcuts { flex: none; overflow: auto; scrollbar-width: thin; }
+.nt-shortcuts[hidden] { display: none; }
 .pos-top .nt-shortcuts { padding: 0 48px; max-height: 26vh; }
 .pos-bottom .nt-shortcuts { max-height: 32vh; }
 .pos-left .nt-shortcuts, .pos-right .nt-shortcuts { width: 280px; }
@@ -193,7 +194,6 @@ html, body.newtab { height: 100%; }
 .card-action:hover { background: #16a34a; border-color: #16a34a; color: #fff; }
 .task-card.done .card-action { opacity: 1; background: #16a34a; border-color: #16a34a; color: #fff; }
 .task-card.done { opacity: 0.5; }
-.task-card.done .task-head { text-decoration: line-through; }
 
 .day-empty { margin: 14px 4px; color: var(--muted); font-size: 12.5px; text-align: center; opacity: 0.6; }
 .group-label {
