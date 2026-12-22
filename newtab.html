@@ -41,16 +41,21 @@
 
   <dialog id="task-dialog" class="task-dialog">
     <form method="dialog">
-      <h3 id="td-title">New task</h3>
+      <header class="td-head">
+        <h3 id="td-title">New task</h3>
+        <button type="button" class="td-close" aria-label="Close" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
       <textarea name="text" rows="9" maxlength="5000" required placeholder="Describe the task…" aria-label="Task description"></textarea>
       <label id="td-date-row" class="td-date">Date <input type="date" name="due" required></label>
-      <menu class="reverse">
-        <button value="save" class="primary" id="td-save">Add task</button>
-        <button value="cancel" formnovalidate>Cancel</button>
-        <button value="toggle" id="td-toggle">Mark as done</button>
-        <button value="delete" id="td-delete" class="danger" formnovalidate>Delete</button>
+      <button type="button" id="td-toggle" class="td-done">Mark as done</button>
+      <footer class="td-foot">
+        <button type="button" id="td-delete" class="danger">Delete</button>
         <span class="muted small td-hint">Enter to save, Shift + Enter for a new line</span>
-      </menu>
+        <!-- The only submit button, so Enter in any field saves. -->
+        <button value="save" class="primary" id="td-save">Add task</button>
+      </footer>
     </form>
   </dialog>
 

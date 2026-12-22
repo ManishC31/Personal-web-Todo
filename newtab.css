@@ -263,18 +263,46 @@ html.has-bg .group-label { background: transparent; }
 .range-row { display: grid !important; grid-template-columns: 40px 1fr; align-items: center; font-weight: 400 !important; }
 .range-row input { padding: 0; accent-color: var(--accent); }
 
-/* ---------- Add-task modal ---------- */
+/* ---------- Task modal ---------- */
 
-.task-dialog { width: min(600px, calc(100vw - 32px)); padding: 20px; }
-.task-dialog form { gap: 12px; }
-.task-dialog h3 { font-size: 16px; }
+.task-dialog {
+  width: min(620px, calc(100vw - 32px));
+  padding: 0; border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.25);
+}
+.task-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.task-dialog form { gap: 14px; padding: 18px 20px 20px; }
+.td-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.td-head h3 { font-size: 16px; font-weight: 600; min-width: 0; }
+.td-close {
+  flex: none; width: 34px; height: 34px; padding: 0; margin: -6px -8px -6px 0;
+  display: grid; place-items: center;
+  border: none; border-radius: 50%; background: transparent; color: var(--muted);
+}
+.td-close:hover { background: var(--surface-2); color: var(--text); }
+.td-close svg { width: 20px; height: 20px; }
 .task-dialog textarea {
   width: 100%; min-height: 220px; resize: vertical;
-  padding: 12px 14px; font-size: 15px; line-height: 1.5;
-  border-radius: 10px;
+  padding: 14px 16px; font-size: 15px; line-height: 1.55;
+  border-radius: 12px; background: var(--surface-2); border-color: transparent;
 }
+.task-dialog textarea:focus { background: var(--surface); border-color: var(--border); }
 .task-dialog .td-date { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .task-dialog .td-date[hidden] { display: none; }
-.task-dialog .td-date input { width: auto; }
-.task-dialog menu { align-items: center; }
-.task-dialog .td-hint { margin-right: auto; }
+.task-dialog .td-date input { width: auto; padding: 6px 10px; border-radius: 8px; }
+
+/* Full-width "Mark as done" (only when opening an existing task). */
+.td-done {
+  width: 100%; padding: 11px; border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+  background: #16a34a; border: 1px solid #16a34a; color: #fff;
+}
+.td-done:hover { background: #15803d; border-color: #15803d; color: #fff; }
+.td-done.undo { background: transparent; border-color: var(--border); color: var(--text); }
+.td-done.undo:hover { background: var(--surface-2); }
+
+.td-foot { display: flex; align-items: center; gap: 12px; }
+.td-foot .td-hint { margin-right: auto; }
+.td-foot .danger { border-radius: 999px; padding: 7px 16px; }
+.td-foot .primary { border-radius: 999px; padding: 8px 22px; font-weight: 600; }

@@ -300,7 +300,8 @@ async function openTaskDialog({ day = null, task = null } = {}) {
   dateInput.value = editing ? dayOf(task) : day || todayStr();
   $('#td-save').textContent = editing ? 'Save' : 'Add task';
   $('#td-toggle').hidden = !editing;
-  $('#td-toggle').textContent = task?.done ? 'Mark as not done' : 'Mark as done';
+  $('#td-toggle').textContent = task?.done ? 'Mark as not done' : '✓  Mark as done';
+  $('#td-toggle').classList.toggle('undo', !!task?.done);
   $('#td-delete').hidden = !editing;
 
   const closed = openDialog(dlg);
@@ -336,6 +337,21 @@ $('#task-dialog textarea').addEventListener('keydown', (e) => {
     e.target.form.requestSubmit(e.target.form.querySelector('button[value="save"]'));
   }
 });
+
+// × closes without saving; Delete and Mark as done close with their own result.
+{
+  const dlg = $('#task-dialog');
+  const form = dlg.querySelector('form');
+  dlg.querySelector('.td-close').addEventListener('click', () => dlg.close('cancel'));
+  $('#td-delete').addEventListener('click', () => dlg.close('delete'));
+  $('#td-toggle').addEventListener('click', () => {
+    if (form.reportValidity()) dlg.close('toggle');
+  });
+  // Click outside the box (on the dimmed backdrop) closes it too.
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close('cancel');
+  });
+}
 
 $('#nt-add-task').addEventListener('click', () => openTaskDialog());
 
