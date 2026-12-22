@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <script src="newtab-bg.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="newtab.css">
+  <script type="module" src="newtab.js"></script>
+</head>
+<body class="newtab">
+  <button id="nt-settings-btn" class="icon-btn nt-settings-btn" type="button" title="Customize this page" aria-label="Customize this page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+
+  <main id="nt-layout" class="nt-layout pos-top">
+    <section class="nt-shortcuts" aria-label="Shortcuts">
+      <div id="shortcuts" class="shortcut-grid"></div>
+    </section>
+
+    <section id="nt-board" class="nt-board" aria-label="Tasks by day">
+      <div class="board-head">
+        <div class="board-nav">
+          <button id="nt-today" type="button" class="pill-btn" title="Back to today">Today</button>
+          <button id="nt-prev" type="button" class="icon-btn nav-btn" title="Previous 10 days" aria-label="Previous 10 days">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="nt-next" type="button" class="icon-btn nav-btn" title="Next 10 days" aria-label="Next 10 days">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <h2 id="nt-range"></h2>
+        </div>
+      </div>
+      <div id="board-scroll" class="board-scroll"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="shortcut-dialog">
+    <form method="dialog">
+      <h3 id="sd-title">Add shortcut</h3>
+      <label>Name <input name="title" type="text" maxlength="60" placeholder="Optional" autocomplete="off"></label>
+      <label>URL <input name="url" type="text" required placeholder="example.com" autocomplete="off"></label>
+      <menu class="reverse">
+        <button value="save" class="primary">Save</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="delete" id="sd-delete" class="danger" formnovalidate>Remove</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="nt-settings">
+    <form method="dialog">
+      <h3>Customize new tab</h3>
+      <fieldset class="position-picker">
+        <legend>Shortcuts position</legend>
+        <label><input type="radio" name="position" value="top"><span class="pp pp-top"><i></i><b></b></span>Top</label>
+        <label><input type="radio" name="position" value="left"><span class="pp pp-left"><i></i><b></b></span>Left</label>
+        <label><input type="radio" name="position" value="right"><span class="pp pp-right"><i></i><b></b></span>Right</label>
+        <label><input type="radio" name="position" value="bottom"><span class="pp pp-bottom"><i></i><b></b></span>Bottom</label>
+      </fieldset>
+      <fieldset class="bg-picker">
+        <legend>Background image</legend>
+        <div class="bg-row">
+          <div id="bg-preview" class="bg-preview" aria-hidden="true"></div>
+          <div class="stack">
+            <button type="button" id="bg-choose">Choose image…</button>
+            <button type="button" id="bg-remove" class="danger">Remove</button>
+          </div>
+        </div>
+        <input type="file" id="bg-file" accept="image/*" hidden>
+        <label class="range-row">Dim <input type="range" name="bgDim" min="0" max="70" step="5"></label>
+        <label class="range-row">Blur <input type="range" name="bgBlur" min="0" max="20" step="1"></label>
+      </fieldset>
+      <label class="check-row"><input type="checkbox" name="showTodos"> Show tasks by day</label>
+      <div class="stack">
+        <button type="button" id="nt-import-top">Add my most visited sites</button>
+      </div>
+      <p class="muted small">Tip: drag shortcuts to reorder them. Hover a shortcut and click ⋯ to edit or remove it. You can still search from the address bar.</p>
+      <menu><button value="close" class="primary">Done</button></menu>
+    </form>
+  </dialog>
+</body>
+</html>

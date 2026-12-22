@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quick add</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <form id="quick" autocomplete="off">
+    <input id="title" type="text" placeholder="What needs doing?" aria-label="Task" maxlength="1000" autofocus>
+    <div class="row">
+      <select id="project" aria-label="Project"></select>
+      <select id="priority" aria-label="Priority"></select>
+    </div>
+    <div class="row">
+      <input id="due" type="date" aria-label="Due date">
+      <input id="time" type="time" aria-label="Reminder time" title="Set a time to get a reminder" disabled>
+    </div>
+    <label class="attach" id="attach-label">
+      <input id="attach" type="checkbox">
+      <span>Attach this tab</span>
+      <span id="tab-host" class="muted"></span>
+    </label>
+    <button type="submit" class="primary" id="submit">Add task</button>
+  </form>
+  <footer class="popup-footer">
+    <span id="summary" class="muted"></span>
+    <button id="open-panel" type="button" class="link-btn">Open side panel →</button>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

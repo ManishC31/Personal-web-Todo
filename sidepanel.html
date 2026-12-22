@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Todo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="sidepanel.js"></script>
+</head>
+<body class="panel">
+  <header class="topbar">
+    <h1>Todo</h1>
+    <input id="search" type="search" placeholder="Search   /" aria-label="Search tasks">
+    <button id="save-tab" class="icon-btn" type="button" title="Save current tab as a task" aria-label="Save current tab as a task">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+    </button>
+    <button id="open-settings" class="icon-btn" type="button" title="Backup & settings" aria-label="Backup and settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <nav id="chips" class="chips" aria-label="Views and projects"></nav>
+
+  <div class="view-header">
+    <h2 id="view-title"></h2>
+    <button id="edit-project" class="link-btn" type="button" hidden>Edit project</button>
+  </div>
+
+  <form id="add-form" class="add-form" autocomplete="off">
+    <input id="new-title" type="text" placeholder="Add a task…   (n)" aria-label="New task" maxlength="1000">
+    <div class="add-options">
+      <select id="new-priority" aria-label="Priority"></select>
+      <input id="new-due" type="date" aria-label="Due date">
+      <input id="new-time" type="time" aria-label="Reminder time" title="Set a time to get a reminder" disabled>
+      <button id="attach-tab" type="button" class="toggle" aria-pressed="false" title="Attach the current tab's link">+ Tab link</button>
+      <button type="submit" class="primary">Add</button>
+    </div>
+  </form>
+
+  <main>
+    <ul id="list" class="todo-list"></ul>
+    <p id="empty" class="empty" hidden></p>
+    <details id="done-section" class="done-section" hidden>
+      <summary>
+        <span id="done-count"></span>
+        <button id="clear-done" type="button" class="link-btn">Clear completed</button>
+      </summary>
+      <ul id="done-list" class="todo-list"></ul>
+    </details>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="project-dialog">
+    <form method="dialog">
+      <h3 id="pd-title">New project</h3>
+      <label>Name <input name="name" type="text" required maxlength="60" autocomplete="off"></label>
+      <fieldset class="swatches" id="pd-colors"><legend>Color</legend></fieldset>
+      <!-- Save comes first so Enter saves; CSS shows the buttons in reverse. -->
+      <menu class="reverse">
+        <button value="save" class="primary">Save</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="delete" id="pd-delete" class="danger" formnovalidate>Delete</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <p id="cd-message"></p>
+      <menu>
+        <button value="cancel">Cancel</button>
+        <button value="ok" id="cd-ok" class="primary danger-fill">Delete</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog">
+    <form method="dialog">
+      <h3>Backup &amp; data</h3>
+      <p class="muted">Your tasks are stored only in this browser's extension storage. Nothing is uploaded anywhere. Removing the extension deletes them, so export a backup now and then.</p>
+      <p id="usage" class="muted small"></p>
+      <div class="stack">
+        <button type="button" id="export-btn">Export backup (.json)</button>
+        <button type="button" id="import-btn">Import backup…</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+      <p class="muted small">Import merges into what you have: tasks with the same ID are updated, the rest are added.</p>
+      <h4>Shortcuts</h4>
+      <ul class="shortcuts">
+        <li><kbd>/</kbd> search</li>
+        <li><kbd>n</kbd> new task</li>
+        <li><kbd>Esc</kbd> close the open task</li>
+        <li><kbd>⌘/Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> quick-add popup (change at chrome://extensions/shortcuts)</li>
+      </ul>
+      <menu><button value="close" class="primary">Done</button></menu>
+    </form>
+  </dialog>
+</body>
+</html>
