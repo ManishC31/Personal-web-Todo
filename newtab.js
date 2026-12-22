@@ -301,7 +301,6 @@ async function openTaskDialog({ day = null, task = null } = {}) {
   $('#td-toggle').hidden = !editing;
   $('#td-toggle').textContent = task?.done ? 'Mark as not done' : 'Mark as done';
   $('#td-delete').hidden = !editing;
-  $('.td-hint').hidden = editing;
 
   const closed = openDialog(dlg);
   textArea.focus();
@@ -329,9 +328,9 @@ async function openTaskDialog({ day = null, task = null } = {}) {
   if (!isOnScreen(due)) toast(`${editing ? 'Moved to' : 'Added for'} ${longDate(due)}`);
 }
 
-// ⌘/Ctrl + Enter saves; plain Enter makes a new line.
+// Enter saves; Shift + Enter makes a new line. (Ignored while an input method is composing.)
 $('#task-dialog textarea').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing) {
     e.preventDefault();
     e.target.form.requestSubmit(e.target.form.querySelector('button[value="save"]'));
   }

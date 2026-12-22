@@ -55,8 +55,8 @@ After you edit any file, click the reload icon on the extension's card in `chrom
   descriptions are cut after 8 lines with **Show more**. Hover a card and click the round ✓ to mark it done (click it
   again to undo). Click a card to open it: edit the text or date, **Mark as done**, or **Delete**.
 - **Adding tasks:**
-  - **+** on a day opens a large text box for that day. Write as much as you like (Enter makes a new line) and press
-    **Add task** or ⌘/Ctrl + Enter. There's no time field.
+  - **+** on a day opens a large text box for that day. Press **Enter** to save, or **Shift + Enter**
+    for a new line. There's no time field.
   - **+ Add task** next to the date range opens the same box with a **Date** field, for any date, however far
     ahead. If that day isn't on screen, a message tells you where it went.
 - **Background image:** ⚙ → *Background image* → **Choose image…**, then adjust **Dim** and **Blur** so the text
