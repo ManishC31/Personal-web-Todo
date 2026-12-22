@@ -174,11 +174,20 @@ function prioritySelect(value, onchange, attrs = {}) {
   return h('select', { value, onchange, ...attrs }, PRIORITIES.map((p) => h('option', { value: p.id }, p.label)));
 }
 
+// Enter saves the field (by leaving it, which fires 'change'); Shift + Enter adds a new line.
+function enterSaves(e) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.isComposing) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.target.blur();
+  }
+}
+
 function renderEditor(t) {
   const save = (patch) => updateTodo(t.id, patch);
   return h('div', { class: 'editor' },
     h('label', {}, 'Task', h('textarea', {
-      rows: '2', value: t.title, maxlength: '5000',
+      rows: '2', value: t.title, maxlength: '5000', onkeydown: enterSaves,
       onchange: (e) => {
         const v = e.target.value.trim();
         if (v) save({ title: v });
@@ -186,7 +195,7 @@ function renderEditor(t) {
       },
     })),
     h('label', {}, 'Notes', h('textarea', {
-      rows: '3', value: t.notes, placeholder: 'Details, sub-steps, context…',
+      rows: '3', value: t.notes, placeholder: 'Details, sub-steps, context… (Shift + Enter for a new line)', onkeydown: enterSaves,
       onchange: (e) => save({ notes: e.target.value }),
     })),
     h('div', { class: 'row' },
