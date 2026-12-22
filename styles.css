@@ -235,14 +235,14 @@ kbd {
 
 /* ---------- Popup ---------- */
 
-.popup { width: 340px; padding: 12px; }
-.popup form { display: grid; gap: 8px; }
-.popup #title { font-size: 14px; padding: 7px 9px; }
-.popup .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.popup .attach { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.popup .attach .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.popup button[type="submit"] { padding: 7px; }
-.popup-footer {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px;
+.popup { width: 380px; padding: 16px; }
+.popup form { display: grid; gap: 10px; }
+.popup h3 { margin: 0; font-size: 15px; }
+.popup textarea {
+  width: 100%; min-height: 150px; resize: vertical;
+  padding: 10px 12px; font-size: 14px; line-height: 1.5; border-radius: 10px;
 }
+.popup-date { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.popup-date input { width: auto; }
+.popup-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.popup-actions button { padding: 7px 18px; font-weight: 600; border-radius: 999px; }

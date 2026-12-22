@@ -16,8 +16,8 @@ After you edit any file, click the reload icon on the extension's card in `chrom
 
 | Where | What it does |
 |---|---|
-| **Toolbar icon** or `⌘/Ctrl+Shift+K` | Quick-add popup: title, project, priority, due date/time, optional "attach this tab" |
-| **Side panel** (popup → "Open side panel") | The main workspace: Today / Upcoming / All views, projects, search, edit, complete |
+| **Toolbar icon** or `⌘/Ctrl+Shift+K` | Quick add: the same task box as the new tab (text and a date). Enter saves, Shift + Enter adds a new line |
+| **Side panel** (Chrome's side panel menu, or right-click → Add to Local Todo) | The main workspace: Today / Upcoming / All views, projects, search, edit, complete |
 | **Right-click** on a page | "Add this page to Todo", "Add link to Todo", or select text → "Add "…" to Todo" |
 | **Toolbar badge** | Number of tasks due today or overdue (red when something is overdue) |
 | **New tab page** | Replaces Chrome's new tab: your shortcuts and a full-width, day-by-day task board. No Google search box |
