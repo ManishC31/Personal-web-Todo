@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Local Todo",
   "short_name": "Todo",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Organize your work and todos in the browser. Everything stays in local browser storage: no account, no sync, no servers.",
   "minimum_chrome_version": "116",
   "permissions": [

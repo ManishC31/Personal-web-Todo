@@ -310,7 +310,7 @@ async function openTaskDialog({ day = null, task = null } = {}) {
   const action = await closed;
 
   if (action === 'delete') {
-    if (window.confirm('Delete this task? This cannot be undone.')) await deleteTodo(task.id);
+    await deleteTodo(task.id);
     return;
   }
   if (action !== 'save' && action !== 'toggle') return;
