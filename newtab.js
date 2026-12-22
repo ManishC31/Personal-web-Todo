@@ -371,7 +371,7 @@ function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst
         title: `Add a task for ${title === 'Today' ? 'today' : `${title}, ${sub}`}`,
         'aria-label': `Add a task for ${title}, ${sub}`,
         onclick: () => openTaskDialog({ day: addFor }),
-      }, '+')),
+      }, 'Add')),
     body);
 }
 

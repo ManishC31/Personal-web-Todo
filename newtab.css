@@ -108,12 +108,11 @@ html, body.newtab { height: 100%; }
   display: flex; flex-direction: column; min-height: 0;
   background: color-mix(in srgb, var(--surface-2) 45%, transparent);
   border: none;
-  border-top: 2px solid transparent;
   border-radius: 12px;
   overflow: hidden;
 }
 .day.older, .day.later { flex-basis: 380px; }
-.day.today { border-top-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, color-mix(in srgb, var(--surface-2) 45%, transparent)); }
+.day.today { background: color-mix(in srgb, var(--accent) 5%, color-mix(in srgb, var(--surface-2) 45%, transparent)); }
 
 .day-head {
   flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
@@ -125,14 +124,12 @@ html, body.newtab { height: 100%; }
 .day.today .day-title { color: var(--accent); }
 .day-head { align-items: center; }
 .day-add-btn {
-  flex: none; width: 26px; height: 26px; padding: 0;
-  display: grid; place-items: center;
-  border-radius: 50%; border: 1px solid transparent; background: transparent;
-  color: var(--muted); font-size: 18px; line-height: 1;
+  flex: none; padding: 5px 16px;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3;
 }
 .day-add-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.day.today .day-add-btn { color: var(--accent); }
-.day.today .day-add-btn:hover { color: var(--on-accent); }
+.add-task-btn { padding: 6px 18px; font-size: 13.5px; font-weight: 600; }
 
 /* Each day scrolls up/down on its own inside the fixed-height column.
    Only vertical overscroll is contained, so sideways gestures still reach the board. */
@@ -239,7 +236,6 @@ html.has-bg .day {
   background: color-mix(in srgb, var(--surface) 74%, transparent);
   backdrop-filter: blur(16px) saturate(1.2);
 }
-html.has-bg .day.today { border-top-color: var(--accent); }
 html.has-bg .group-label { background: transparent; }
 
 /* ---------- Settings dialog ---------- */

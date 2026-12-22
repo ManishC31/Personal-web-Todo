@@ -79,7 +79,7 @@ async function refresh() {
   // Badge: number of open tasks due today or earlier.
   const due = open.filter((t) => t.due && t.due <= today);
   await chrome.action.setBadgeText({ text: due.length ? String(due.length) : '' });
-  await chrome.action.setBadgeBackgroundColor({ color: '#6366f1' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#5f6368' });
   await chrome.action.setBadgeTextColor?.({ color: '#ffffff' });
 
   // Reminder alarms: one per open task with a future due date + time.
