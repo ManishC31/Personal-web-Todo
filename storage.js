@@ -58,7 +58,7 @@ function cleanTodo(t) {
   return {
     id: t.id,
     projectId: typeof t.projectId === 'string' ? t.projectId : INBOX_ID,
-    title: str(t.title, 1000),
+    title: str(t.title, 5000),
     notes: str(t.notes),
     url: isWebUrl(t.url) ? t.url : '',
     pageTitle: str(t.pageTitle, 500),

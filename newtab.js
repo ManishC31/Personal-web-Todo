@@ -15,7 +15,6 @@ let lastDay = todayStr();
 
 // Board state
 let windowShift = 0; // days the 10-day window is moved from "ending today" (multiples of 10)
-let addingDay = null; // day key whose "add task" box is open
 let pendingScroll = 'end'; // where to scroll after the next render: 'end' | 'start' | null
 
 // ---- Background image ----------------------------------------------------------
@@ -243,40 +242,51 @@ function taskCard(t) {
 
 const taskList = (items) => h('ul', { class: 'todo-list' }, items.map(taskCard));
 
-function addBox(day, title) {
-  const close = () => {
-    addingDay = null;
-    renderBoard();
-  };
-  return h('form', { class: 'day-add', autocomplete: 'off', onsubmit: (e) => addForDay(e, day) },
-    h('input', {
-      name: 'title',
-      type: 'text',
-      maxlength: '1000',
-      placeholder: 'Task name, then Enter',
-      'aria-label': `New task for ${title}`,
-      onkeydown: (e) => {
-        if (e.key === 'Escape') close();
-      },
-      // Close an empty box when you click elsewhere. The delay lets that click finish first.
-      onblur: (e) => {
-        if (e.target.value.trim()) return;
-        setTimeout(() => {
-          if (addingDay === day && !document.activeElement?.matches('.day-add input')) close();
-        }, 150);
-      },
-    }));
+// ---- Add-task modal ---------------------------------------------------------------
+//
+// From a day's "+": just a big text box (the date is that day).
+// From "+ Add task" at the top: the text box plus a date field for any date.
+
+function longDate(d) {
+  return parseDay(d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-function openAddBox(day) {
-  addingDay = day;
-  renderBoard();
-  document.querySelector(`.day[data-key="${day}"] .day-add input`)?.focus();
+async function openTaskDialog(day = null) {
+  const dlg = $('#task-dialog');
+  const form = dlg.querySelector('form');
+  const dateInput = form.elements.due;
+  form.elements.text.value = '';
+  $('#td-title').textContent = day ? `New task · ${longDate(day)}` : 'New task';
+  $('#td-date-row').hidden = !!day;
+  dateInput.disabled = !!day; // a hidden required field would block saving
+  dateInput.value = day || todayStr();
+
+  const opened = openDialog(dlg);
+  form.elements.text.focus();
+  if ((await opened) !== 'save') return;
+
+  const text = form.elements.text.value.trim();
+  const due = day || dateInput.value;
+  if (!text || !due) return;
+  await addTodo({ title: text, due, projectId: INBOX_ID });
+
+  // Say where it went if that day isn't on screen right now.
+  const end = addDays(todayStr(), windowShift);
+  if (due < addDays(end, -(DAYS_SHOWN - 1)) || due > end) toast(`Added for ${longDate(due)}`);
 }
+
+// ⌘/Ctrl + Enter saves; plain Enter makes a new line.
+$('#task-dialog textarea').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    e.target.form.requestSubmit(e.target.form.querySelector('button[value="save"]'));
+  }
+});
+
+$('#nt-add-task').addEventListener('click', () => openTaskDialog());
 
 function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst, emptyText }) {
   const body = h('div', { class: 'day-body' });
-  if (addFor && addingDay === addFor) body.append(addBox(addFor, title));
 
   if (!items.length) {
     body.append(h('p', { class: 'day-empty' }, emptyText));
@@ -306,32 +316,20 @@ function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst
         class: 'day-add-btn',
         title: `Add a task for ${title === 'Today' ? 'today' : `${title}, ${sub}`}`,
         'aria-label': `Add a task for ${title}, ${sub}`,
-        onclick: () => openAddBox(addFor),
+        onclick: () => openTaskDialog(addFor),
       }, '+')),
     body);
-}
-
-async function addForDay(e, day) {
-  e.preventDefault();
-  const input = e.currentTarget.elements.title;
-  const title = input.value.trim();
-  if (!title) return;
-  input.value = '';
-  await addTodo({ title, due: day, projectId: INBOX_ID });
 }
 
 function renderBoard() {
   if (!settings.showTodos) return;
   const scroller = $('#board-scroll');
 
-  // Keep horizontal/vertical scroll and a half-typed task across re-renders.
+  // Keep horizontal/vertical scroll positions across re-renders.
   const scrollLeft = scroller.scrollLeft;
   const bodyScroll = new Map(
     [...scroller.querySelectorAll('.day')].map((c) => [c.dataset.key, c.querySelector('.day-body').scrollTop]),
   );
-  const active = document.activeElement;
-  const focusKey = active?.matches?.('.day-add input') ? active.closest('.day').dataset.key : null;
-  const focusValue = focusKey ? active.value : '';
 
   const today = todayStr();
   const end = addDays(today, windowShift);
@@ -372,19 +370,10 @@ function renderBoard() {
   else if (pendingScroll === 'start') scroller.scrollLeft = 0; // Older + first days in view
   else scroller.scrollLeft = scrollLeft;
   pendingScroll = null;
-
-  if (focusKey) {
-    const input = scroller.querySelector(`.day[data-key="${focusKey}"] .day-add input`);
-    if (input) {
-      input.value = focusValue;
-      input.focus();
-    }
-  }
 }
 
 function shiftWindow(days) {
   windowShift = days;
-  addingDay = null;
   // At today's window show Today on the right; otherwise start from the first day.
   pendingScroll = windowShift === 0 ? 'end' : 'start';
   renderBoard();

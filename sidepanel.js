@@ -178,8 +178,8 @@ function prioritySelect(value, onchange, attrs = {}) {
 function renderEditor(t) {
   const save = (patch) => updateTodo(t.id, patch);
   return h('div', { class: 'editor' },
-    h('label', {}, 'Title', h('input', {
-      type: 'text', value: t.title, maxlength: '1000',
+    h('label', {}, 'Task', h('textarea', {
+      rows: '2', value: t.title, maxlength: '5000',
       onchange: (e) => {
         const v = e.target.value.trim();
         if (v) save({ title: v });

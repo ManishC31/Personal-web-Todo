@@ -81,6 +81,7 @@ html, body.newtab { height: 100%; }
 .pill-btn { border-radius: 999px; padding: 4px 14px; font-size: 12.5px; background: var(--surface); margin-right: 4px; }
 .nav-btn { width: 32px; height: 32px; border-radius: 50%; color: var(--text); }
 .nav-btn svg { width: 18px; height: 18px; }
+.add-task-btn { margin-left: 14px; border-radius: 999px; padding: 5px 16px; font-size: 13px; }
 
 /* Horizontal strip of day columns. */
 .board-scroll {
@@ -120,10 +121,6 @@ html, body.newtab { height: 100%; }
 .day.today .day-add-btn { color: var(--accent); }
 .day.today .day-add-btn:hover { color: var(--on-accent); }
 
-/* Inline "new task" box, shown at the top of a day after clicking + */
-.day-add { margin: 2px 0 6px; }
-.day-add input { width: 100%; padding: 7px 9px; font-size: 13px; border-color: var(--accent); }
-
 /* Each day scrolls on its own inside the fixed-height column. */
 .day-body {
   flex: 1; min-height: 0;
@@ -135,7 +132,7 @@ html, body.newtab { height: 100%; }
 .day-body .todo { padding: 7px 9px 7px 8px; font-size: 13px; }
 .day-body .todo.done .nt-title { text-decoration: line-through; color: var(--muted); }
 .day-body .todo.done { opacity: 0.7; }
-.nt-title { overflow-wrap: anywhere; }
+.nt-title { overflow-wrap: anywhere; white-space: pre-line; }
 .day-empty { margin: 14px 4px; color: var(--muted); font-size: 12.5px; text-align: center; }
 .group-label {
   position: sticky; top: 0; z-index: 1;
@@ -209,3 +206,19 @@ html.has-bg .group-label { background: transparent; }
 .bg-preview { width: 96px; height: 60px; flex: none; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2) center / cover no-repeat; }
 .range-row { display: grid !important; grid-template-columns: 40px 1fr; align-items: center; font-weight: 400 !important; }
 .range-row input { padding: 0; accent-color: var(--accent); }
+
+/* ---------- Add-task modal ---------- */
+
+.task-dialog { width: min(600px, calc(100vw - 32px)); padding: 20px; }
+.task-dialog form { gap: 12px; }
+.task-dialog h3 { font-size: 16px; }
+.task-dialog textarea {
+  width: 100%; min-height: 220px; resize: vertical;
+  padding: 12px 14px; font-size: 15px; line-height: 1.5;
+  border-radius: 10px;
+}
+.task-dialog .td-date { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.task-dialog .td-date[hidden] { display: none; }
+.task-dialog .td-date input { width: auto; }
+.task-dialog menu { align-items: center; }
+.task-dialog .td-hint { margin-right: auto; }

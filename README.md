@@ -38,8 +38,13 @@ After you edit any file, click the reload icon on the extension's card in `chrom
   header or a short list.
 
   A task appears on its due date, or on the day you created it if it has no due date. Each day has a fixed height and
-  scrolls on its own. Open tasks come first (by time, then priority), finished ones at the bottom. Click **+** on a
-  day to add tasks for it: type, press Enter, repeat, and press Esc when done. Tick a box to mark a task done.
+  scrolls on its own. Open tasks come first (by time, then priority), finished ones at the bottom. Tick a box to mark a
+  task done.
+- **Adding tasks:**
+  - **+** on a day opens a large text box for that day. Write as much as you like (Enter makes a new line) and press
+    **Add task** or ⌘/Ctrl + Enter. There's no time field.
+  - **+ Add task** next to the date range opens the same box with a **Date** field, for any date, however far
+    ahead. If that day isn't on screen, a message tells you where it went.
 - **Background image:** ⚙ → *Background image* → **Choose image…**, then adjust **Dim** and **Blur** so the text
   stays readable. The image is resized (max 2560 px) and stored locally. It isn't included in backups, so keep the
   original file.

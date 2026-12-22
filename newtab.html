@@ -30,6 +30,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
           </button>
           <h2 id="nt-range"></h2>
+          <button id="nt-add-task" type="button" class="primary add-task-btn">+ Add task</button>
         </div>
       </div>
       <div id="board-scroll" class="board-scroll"></div>
@@ -37,6 +38,19 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="task-dialog" class="task-dialog">
+    <form method="dialog">
+      <h3 id="td-title">New task</h3>
+      <textarea name="text" rows="9" maxlength="5000" required placeholder="Describe the task…" aria-label="Task description"></textarea>
+      <label id="td-date-row" class="td-date">Date <input type="date" name="due" required></label>
+      <menu class="reverse">
+        <button value="save" class="primary">Add task</button>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <span class="muted small td-hint">⌘/Ctrl + Enter to add</span>
+      </menu>
+    </form>
+  </dialog>
 
   <dialog id="shortcut-dialog">
     <form method="dialog">

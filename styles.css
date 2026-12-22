@@ -145,7 +145,7 @@ main { flex: 1; padding: 0 12px 28px; }
 .todo .body { flex: 1; min-width: 0; }
 .todo .title {
   all: unset; display: block; width: 100%; cursor: pointer;
-  overflow-wrap: anywhere; font-size: 13.5px;
+  overflow-wrap: anywhere; white-space: pre-line; font-size: 13.5px;
 }
 .todo .title:focus-visible { outline: 2px solid var(--accent); border-radius: 3px; }
 .todo.done .title { text-decoration: line-through; color: var(--muted); }
