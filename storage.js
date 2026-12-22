@@ -525,7 +525,7 @@ export function addDays(dateStr, n) {
   return todayStr(new Date(y, m - 1, d + n));
 }
 
-// Only tasks with a due date AND a time get a reminder notification.
+// A task's date + time as a timestamp (time is only set by data from older versions).
 export function reminderTime(t) {
   if (!t.due || !t.dueTime) return null;
   const [y, m, d] = t.due.split('-').map(Number);

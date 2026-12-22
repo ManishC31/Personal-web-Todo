@@ -22,7 +22,6 @@ developer can't see it.
 - **storage:** to save your tasks and settings.
 - **sidePanel:** to show the task list in Chrome's side panel.
 - **contextMenus:** to add selected text, links or pages as tasks from the right-click menu.
-- **alarms** and **notifications:** to remind you of tasks that have a date and time.
 - **tabs:** to read the title and address of the current tab, only when you choose to save it as a task.
 - **favicon:** to show site icons next to links and shortcuts.
 - **topSites** (optional): requested only if you click "Add my most visited sites", to copy them as shortcuts.

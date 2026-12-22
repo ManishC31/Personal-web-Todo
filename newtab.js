@@ -3,7 +3,7 @@ import {
   load, addTodo, updateTodo, deleteTodo, deleteAllTodos, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
   todayStr, addDays, dueStatus, sortTodos, normalizeUrl, isWebUrl, uid,
 } from './storage.js';
-import { $, h, formatTime, hostname, faviconUrl, toast, openDialog } from './ui.js';
+import { $, h, hostname, faviconUrl, toast, openDialog } from './ui.js';
 
 // Number of day columns shown (ending with today). Anything earlier goes to "Older".
 const DAYS_SHOWN = 10;
@@ -261,7 +261,6 @@ function taskCard(t) {
     },
   }, expanded ? 'Show less' : 'Show more'),
   h('div', { class: 'meta' },
-    t.dueTime && h('span', { class: 'due' }, formatTime(t.dueTime)),
     t.url && h('a', { class: 'link', href: t.url, title: t.pageTitle || t.url },
       h('img', { src: faviconUrl(t.url), alt: '' }), hostname(t.url)),
     project && project.id !== INBOX_ID

@@ -20,11 +20,6 @@ export function h(tag, props = {}, ...children) {
   return el;
 }
 
-export function formatTime(hhmm) {
-  const [hh, mm] = hhmm.split(':').map(Number);
-  return new Date(2000, 0, 1, hh, mm).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-}
-
 export function formatDue(t) {
   const today = todayStr();
   let label;
@@ -40,7 +35,6 @@ export function formatDue(t) {
       : { month: 'short', day: 'numeric', ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }) };
     label = date.toLocaleDateString(undefined, opts);
   }
-  if (t.dueTime) label += ` · ${formatTime(t.dueTime)}`;
   return label;
 }
 

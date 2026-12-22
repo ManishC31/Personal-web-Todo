@@ -46,7 +46,6 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 | **Toolbar icon** or `⌘/Ctrl+Shift+K` | Quick add: the same task box as the new tab (text and a date). Enter saves, Shift + Enter adds a new line |
 | **Side panel** (Chrome's side panel menu, or right-click → Add to Local Todo) | The main workspace: Today / Upcoming / All views, projects, search, edit, complete |
 | **Right-click** on a page | "Add this page to Todo", "Add link to Todo", or select text → "Add "…" to Todo" |
-| **Toolbar badge** | Number of tasks due today or overdue (red when something is overdue) |
 | **New tab page** | Replaces Chrome's new tab: your shortcuts and a full-width, day-by-day task board. No Google search box |
 
 ### New tab page
@@ -104,8 +103,6 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 - **Projects:** use the `+` chip to create one. "Edit project" renames it, recolors it or deletes it. A deleted
   project's tasks move to Inbox.
 - **Priorities** show as a colored stripe: red = high, amber = medium, blue = low.
-- **Reminders:** give a task a due date and a time to get a Chrome notification at that time, with a "Mark done"
-  button. Tasks with only a date show in Today and in the badge but don't notify.
 - **Saving tabs:** the link button in the panel header saves the current tab as a task, and "+ Tab link" attaches the
   current tab to the task you're typing.
 - **Keyboard:** `/` search, `n` new task, `Esc` close the open task.
@@ -122,7 +119,7 @@ computer.
 ```
 manifest.json    MV3 manifest (permissions, side panel, popup, shortcut)
 storage.js       data layer: load/save, validation, import/export, date helpers
-background.js    service worker: context menus, reminder alarms, notifications, badge
+background.js    service worker: right-click menus, keeps archived tasks from other devices
 ui.js            shared UI helpers (element builder, date labels, toasts, dialogs)
 sidepanel.*      main UI
 popup.*          quick-add UI
@@ -136,7 +133,7 @@ icons/           toolbar and store icons
 ## Permissions and why
 
 `storage` saves your data (synced, plus local for the background and archive) · `sidePanel` provides the panel · `contextMenus` adds the
-right-click entries · `alarms` + `notifications` send reminders · `tabs` reads the current tab's title and URL when you
+right-click entries · `tabs` reads the current tab's title and URL when you
 save it · `favicon` shows site icons next to links · `topSites` (optional) is requested only when you click
 "Add my most visited sites".
 

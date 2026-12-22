@@ -203,9 +203,7 @@ function renderEditor(t) {
         state.data.projects.map((p) => h('option', { value: p.id }, p.name)))),
       h('label', {}, 'Priority', prioritySelect(t.priority, (e) => save({ priority: e.target.value })))),
     h('div', { class: 'row' },
-      h('label', {}, 'Due date', h('input', { type: 'date', value: t.due, onchange: (e) => save({ due: e.target.value }) })),
-      h('label', { title: 'Set a time to get a reminder notification' }, 'Remind at',
-        h('input', { type: 'time', value: t.dueTime, disabled: !t.due, onchange: (e) => save({ dueTime: e.target.value }) }))),
+      h('label', {}, 'Date', h('input', { type: 'date', value: t.due, onchange: (e) => save({ due: e.target.value }) }))),
     h('label', {}, 'Link', h('input', {
       type: 'url', value: t.url, placeholder: 'https://…',
       onchange: (e) => {
@@ -298,10 +296,6 @@ $('#edit-project').addEventListener('click', async () => {
 
 for (const p of PRIORITIES) $('#new-priority').append(h('option', { value: p.id }, p.label));
 
-$('#new-due').addEventListener('input', (e) => {
-  $('#new-time').disabled = !e.target.value;
-  if (!e.target.value) $('#new-time').value = '';
-});
 
 $('#attach-tab').addEventListener('click', (e) => {
   state.attachTab = !state.attachTab;
@@ -322,7 +316,6 @@ $('#add-form').addEventListener('submit', async (e) => {
   const fields = { ...defaultsForView(), priority: $('#new-priority').value };
   if ($('#new-due').value) {
     fields.due = $('#new-due').value;
-    fields.dueTime = $('#new-time').value;
   }
   if (state.attachTab) {
     const tab = await currentTab();
@@ -342,8 +335,6 @@ $('#add-form').addEventListener('submit', async (e) => {
   titleInput.value = '';
   $('#new-priority').value = 'none';
   $('#new-due').value = '';
-  $('#new-time').value = '';
-  $('#new-time').disabled = true;
   state.attachTab = false;
   $('#attach-tab').setAttribute('aria-pressed', 'false');
   titleInput.focus();

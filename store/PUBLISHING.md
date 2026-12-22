@@ -28,7 +28,6 @@ Local Todo turns your new tab page into a simple, calm to-do board.
 • Write freely: each task is a text box. The first line is the heading, the rest is the description.
 • Quick add: add a task from any day, from the toolbar button (Cmd/Ctrl+Shift+K), or by right-clicking selected text, a link or a page.
 • Done with one click: hover a task and click the tick.
-• Reminders: give a task a time to get a Chrome notification.
 • Shortcuts: your favourite sites on the new tab, in the order you like. Show or hide them.
 • Your background: pick any image, with dim and blur.
 • Light and dark: follows your system.
@@ -52,7 +51,7 @@ Private by design: no account, no servers, no analytics, no ads. Your data stays
 **Single purpose:**
 
 ```
-A to-do list on Chrome's new tab page: plan and track your tasks by day, with quick add, reminders and site shortcuts.
+A to-do list on Chrome's new tab page: plan and track your tasks by day, with quick add and site shortcuts.
 ```
 
 **Permission justifications:**
@@ -62,8 +61,6 @@ A to-do list on Chrome's new tab page: plan and track your tasks by day, with qu
 | storage | Saves the user's tasks, projects, shortcuts and settings in chrome.storage (synced with the user's Chrome profile). |
 | sidePanel | Shows the task list in Chrome's side panel. |
 | contextMenus | Adds right-click entries to save selected text, a link or the current page as a task. |
-| alarms | Schedules reminders for tasks that have a date and time, and refreshes the toolbar badge count. |
-| notifications | Shows the reminder for a task when its time comes, with a "Mark done" button. |
 | tabs | Reads the active tab's title and URL only when the user saves the current page as a task from the side panel. |
 | favicon | Shows site icons next to saved links and new tab shortcuts. |
 | topSites (optional) | Requested only when the user clicks "Add my most visited sites", to add them as shortcuts. |
