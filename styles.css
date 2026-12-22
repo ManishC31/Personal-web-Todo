@@ -155,7 +155,7 @@ main { flex: 1; padding: 0 12px 28px; }
   margin-top: 3px; font-size: 11.5px; color: var(--muted);
 }
 .meta:empty { display: none; }
-.due.overdue { color: var(--danger); font-weight: 600; }
+.due.overdue { color: inherit; }
 .due.today { color: var(--warn); font-weight: 600; }
 .meta a.link {
   display: inline-flex; align-items: center; gap: 4px; max-width: 170px;

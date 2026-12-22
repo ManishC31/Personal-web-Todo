@@ -1,6 +1,6 @@
 import {
   STORAGE_KEY, NEWTAB_KEY, BG_KEY, INBOX_ID, MAX_SHORTCUTS,
-  load, addTodo, updateTodo, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
+  load, addTodo, updateTodo, deleteTodo, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
   todayStr, addDays, dueStatus, sortTodos, normalizeUrl, isWebUrl, uid,
 } from './storage.js';
 import { $, h, formatTime, hostname, faviconUrl, toast, openDialog } from './ui.js';
@@ -16,6 +16,7 @@ let lastDay = todayStr();
 // Board state
 let windowShift = 0; // days the 10-day window is moved from "ending today" (multiples of 10)
 let pendingScroll = 'end'; // where to scroll after the next render: 'end' | 'start' | null
+const expandedIds = new Set(); // cards showing their full description
 
 // ---- Background image ----------------------------------------------------------
 
@@ -217,62 +218,115 @@ function orderTasks(list) {
   return [...open, ...done];
 }
 
+// A card shows the first line as its heading and the rest as the description
+// (clamped to 8 lines, "Show more" expands). Click the card to open, edit,
+// mark done or delete it; the round ✓ marks it done straight away.
 function taskCard(t) {
   const project = data.projects.find((p) => p.id === t.projectId);
-  const overdue = !t.done && dueStatus(t) === 'overdue';
-  return h('li', { class: `todo prio-${t.priority}${t.done ? ' done' : ''}` },
-    h('input', {
-      type: 'checkbox',
-      class: 'check',
-      checked: t.done,
-      'aria-label': t.done ? 'Mark as not done' : 'Mark as done',
-      onchange: (e) => updateTodo(t.id, { done: e.target.checked }),
-    }),
-    h('div', { class: 'body' },
-      h('div', { class: 'nt-title', title: t.notes ? t.notes.slice(0, 300) : null }, t.title),
-      h('div', { class: 'meta' },
-        overdue && h('span', { class: 'due overdue' }, 'Overdue'),
-        t.dueTime && h('span', { class: 'due' }, formatTime(t.dueTime)),
-        t.url && h('a', { class: 'link', href: t.url, title: t.pageTitle || t.url },
-          h('img', { src: faviconUrl(t.url), alt: '' }), hostname(t.url)),
-        project && project.id !== INBOX_ID
-          && h('span', { class: 'proj' }, h('span', { class: 'dot', style: `background:${project.color}` }), project.name),
-        t.notes && h('span', { class: 'has-notes', title: t.notes.slice(0, 300) }, 'Notes'))));
+  const [heading, ...restLines] = t.title.split('\n');
+  const rest = restLines.join('\n').trim();
+  const expanded = expandedIds.has(t.id);
+
+  return h('li', {
+    class: `task-card prio-${t.priority}${t.done ? ' done' : ''}`,
+    tabindex: '0',
+    'aria-label': `Open task: ${heading}`,
+    dataset: { id: t.id },
+    onclick: (e) => {
+      if (e.target.closest('a, button')) return;
+      openTaskDialog({ task: t });
+    },
+    onkeydown: (e) => {
+      if (e.key === 'Enter' && e.target === e.currentTarget) openTaskDialog({ task: t });
+    },
+  },
+  h('button', {
+    type: 'button',
+    class: 'card-action',
+    title: t.done ? 'Mark as not done' : 'Mark as done',
+    'aria-label': t.done ? 'Mark as not done' : 'Mark as done',
+    onclick: () => updateTodo(t.id, { done: !t.done }),
+  }, '✓'),
+  h('div', { class: 'task-head' }, heading),
+  rest && h('div', { class: `task-body${expanded ? ' expanded' : ''}` }, rest),
+  rest && h('button', {
+    type: 'button',
+    class: 'more-btn',
+    hidden: true, // shown after layout if the text is actually clamped
+    onclick: () => {
+      if (expandedIds.has(t.id)) expandedIds.delete(t.id);
+      else expandedIds.add(t.id);
+      renderBoard();
+    },
+  }, expanded ? 'Show less' : 'Show more'),
+  h('div', { class: 'meta' },
+    t.dueTime && h('span', { class: 'due' }, formatTime(t.dueTime)),
+    t.url && h('a', { class: 'link', href: t.url, title: t.pageTitle || t.url },
+      h('img', { src: faviconUrl(t.url), alt: '' }), hostname(t.url)),
+    project && project.id !== INBOX_ID
+      && h('span', { class: 'proj' }, h('span', { class: 'dot', style: `background:${project.color}` }), project.name)));
 }
 
 const taskList = (items) => h('ul', { class: 'todo-list' }, items.map(taskCard));
 
-// ---- Add-task modal ---------------------------------------------------------------
+// ---- Task modal ---------------------------------------------------------------------
 //
-// From a day's "+": just a big text box (the date is that day).
-// From "+ Add task" at the top: the text box plus a date field for any date.
+// New from a day's "+":   big text box only (the date is that day).
+// New from "+ Add task":  text box + date field, for any date.
+// Existing (click card):  text + date to edit, plus Mark as done and Delete.
 
 function longDate(d) {
   return parseDay(d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-async function openTaskDialog(day = null) {
+function isOnScreen(day) {
+  const end = addDays(todayStr(), windowShift);
+  return day >= addDays(end, -(DAYS_SHOWN - 1)) && day <= end;
+}
+
+async function openTaskDialog({ day = null, task = null } = {}) {
   const dlg = $('#task-dialog');
   const form = dlg.querySelector('form');
+  const textArea = form.elements.text;
   const dateInput = form.elements.due;
-  form.elements.text.value = '';
-  $('#td-title').textContent = day ? `New task · ${longDate(day)}` : 'New task';
-  $('#td-date-row').hidden = !!day;
-  dateInput.disabled = !!day; // a hidden required field would block saving
-  dateInput.value = day || todayStr();
+  const editing = !!task;
+  const showDate = editing || !day;
 
-  const opened = openDialog(dlg);
-  form.elements.text.focus();
-  if ((await opened) !== 'save') return;
+  textArea.value = editing ? task.title : '';
+  $('#td-title').textContent = editing ? 'Task' : day ? `New task for ${longDate(day)}` : 'New task';
+  $('#td-date-row').hidden = !showDate;
+  dateInput.disabled = !showDate; // a hidden required field would block saving
+  dateInput.value = editing ? dayOf(task) : day || todayStr();
+  $('#td-save').textContent = editing ? 'Save' : 'Add task';
+  $('#td-toggle').hidden = !editing;
+  $('#td-toggle').textContent = task?.done ? 'Mark as not done' : 'Mark as done';
+  $('#td-delete').hidden = !editing;
+  $('.td-hint').hidden = editing;
 
-  const text = form.elements.text.value.trim();
-  const due = day || dateInput.value;
+  const closed = openDialog(dlg);
+  textArea.focus();
+  textArea.setSelectionRange(textArea.value.length, textArea.value.length);
+  const action = await closed;
+
+  if (action === 'delete') {
+    if (window.confirm('Delete this task? This cannot be undone.')) await deleteTodo(task.id);
+    return;
+  }
+  if (action !== 'save' && action !== 'toggle') return;
+
+  const text = textArea.value.trim();
+  const due = showDate ? dateInput.value : day;
   if (!text || !due) return;
-  await addTodo({ title: text, due, projectId: INBOX_ID });
 
+  if (editing) {
+    const patch = { title: text, due };
+    if (action === 'toggle') patch.done = !task.done;
+    await updateTodo(task.id, patch);
+  } else {
+    await addTodo({ title: text, due, projectId: INBOX_ID });
+  }
   // Say where it went if that day isn't on screen right now.
-  const end = addDays(todayStr(), windowShift);
-  if (due < addDays(end, -(DAYS_SHOWN - 1)) || due > end) toast(`Added for ${longDate(due)}`);
+  if (!isOnScreen(due)) toast(`${editing ? 'Moved to' : 'Added for'} ${longDate(due)}`);
 }
 
 // ⌘/Ctrl + Enter saves; plain Enter makes a new line.
@@ -316,7 +370,7 @@ function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst
         class: 'day-add-btn',
         title: `Add a task for ${title === 'Today' ? 'today' : `${title}, ${sub}`}`,
         'aria-label': `Add a task for ${title}, ${sub}`,
-        onclick: () => openTaskDialog(addFor),
+        onclick: () => openTaskDialog({ day: addFor }),
       }, '+')),
     body);
 }
@@ -344,8 +398,11 @@ function renderBoard() {
     else byDay.get(d).push(t);
   }
 
-  $('#nt-range').textContent = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-    .formatRange(parseDay(days[0]), parseDay(end));
+  // Written out with "to" rather than the locale's dash, e.g. "13 Dec to 22 Dec 2026".
+  const sameYear = days[0].slice(0, 4) === end.slice(0, 4);
+  const from = parseDay(days[0]).toLocaleDateString(undefined, { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
+  const to = parseDay(end).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  $('#nt-range').textContent = `${from} to ${to}`;
 
   scroller.replaceChildren(
     column({
@@ -370,6 +427,13 @@ function renderBoard() {
   else if (pendingScroll === 'start') scroller.scrollLeft = 0; // Older + first days in view
   else scroller.scrollLeft = scrollLeft;
   pendingScroll = null;
+
+  for (const body of scroller.querySelectorAll('.task-body')) {
+    const more = body.nextElementSibling;
+    if (more?.classList.contains('more-btn')) {
+      more.hidden = !(body.classList.contains('expanded') || body.scrollHeight > body.clientHeight + 1);
+    }
+  }
 }
 
 function shiftWindow(days) {
@@ -379,17 +443,88 @@ function shiftWindow(days) {
   renderBoard();
 }
 
+// Drag the board sideways with the mouse (anywhere except buttons/links/fields).
+// A drag of more than a few pixels doesn't count as a click, so cards don't open.
+{
+  const scroller = $('#board-scroll');
+  let pointerId = null;
+  let startX = 0;
+  let startLeft = 0;
+  let panning = false;
+  let suppressClickUntil = 0;
+
+  scroller.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.pointerType !== 'mouse' || e.target.closest('button, a, input, textarea, select')) return;
+    // Leave the scrollbar strip to the browser.
+    if (e.clientY > scroller.getBoundingClientRect().top + scroller.clientHeight) return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startLeft = scroller.scrollLeft;
+    panning = false;
+  });
+  scroller.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    if (!panning && Math.abs(dx) > 5) {
+      panning = true;
+      scroller.setPointerCapture(pointerId);
+      scroller.classList.add('panning');
+    }
+    if (panning) {
+      window.getSelection()?.removeAllRanges();
+      scroller.scrollLeft = startLeft - dx;
+    }
+  });
+  const stop = (e) => {
+    if (e.pointerId !== pointerId) return;
+    if (panning) suppressClickUntil = Date.now() + 250;
+    scroller.classList.remove('panning');
+    pointerId = null;
+    panning = false;
+  };
+  scroller.addEventListener('pointerup', stop);
+  scroller.addEventListener('pointercancel', stop);
+  scroller.addEventListener('click', (e) => {
+    if (Date.now() < suppressClickUntil) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+}
+
+// ← / → scroll one day at a time (when not typing).
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = ($('#board-scroll .day')?.offsetWidth || 380) + 14;
+  $('#board-scroll').scrollBy({ left: e.key === 'ArrowLeft' ? -step : step, behavior: 'smooth' });
+  e.preventDefault();
+});
+
 $('#nt-prev').addEventListener('click', () => shiftWindow(windowShift - DAYS_SHOWN));
 $('#nt-next').addEventListener('click', () => shiftWindow(windowShift + DAYS_SHOWN));
 $('#nt-today').addEventListener('click', () => shiftWindow(0));
 
-// Mouse wheel: over a day whose list is long enough to scroll, it scrolls that list.
-// Everywhere else on the board (headers, gaps, short lists) it scrolls the days sideways.
+// Scrolling over the board:
+// - Sideways trackpad swipe, or Shift + wheel: always moves the days sideways
+//   (handled here, so it works even over a day's own scrolling list).
+// - Plain wheel over a day whose list is long enough: scrolls that list.
+// - Plain wheel anywhere else (headers, gaps, short lists): moves the days sideways.
 $('#board-scroll').addEventListener('wheel', (e) => {
-  if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // trackpad sideways swipe: native
-  const list = e.target.closest('.day-body');
-  if (list && list.scrollHeight > list.clientHeight + 1) return;
-  e.currentTarget.scrollLeft += e.deltaY;
+  if (e.ctrlKey) return; // pinch zoom
+  const board = e.currentTarget;
+  const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? board.clientWidth : 1;
+  let dx = 0;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) dx = e.deltaX;
+  else if (e.shiftKey) dx = e.deltaY || e.deltaX;
+  else {
+    const list = e.target.closest('.day-body');
+    if (list && list.scrollHeight > list.clientHeight + 1) return; // let the list scroll
+    dx = e.deltaY;
+  }
+  if (!dx) return;
+  board.scrollLeft += dx * unit;
   e.preventDefault();
 }, { passive: false });
 
@@ -437,6 +572,39 @@ $('#nt-import-top').addEventListener('click', async () => {
   toast(added.length ? `Added ${added.length} shortcut${added.length === 1 ? '' : 's'}` : 'No new sites to add');
 });
 
+// Shortcuts copied from Chrome's own New Tab page by tools/export-chrome-shortcuts.py,
+// which writes my-shortcuts.json into the extension folder. Chrome has no API for
+// those shortcuts, so this file is the bridge. Imported once per file version;
+// URLs you already have are skipped, and ones you delete here stay deleted.
+async function importChromeShortcuts() {
+  let file;
+  try {
+    const res = await fetch(chrome.runtime.getURL('my-shortcuts.json'), { cache: 'no-store' });
+    if (!res.ok) return;
+    file = await res.json();
+  } catch {
+    return; // no file: nothing to import
+  }
+  const list = Array.isArray(file?.shortcuts) ? file.shortcuts : [];
+  const signature = JSON.stringify(list);
+  if (!list.length || localStorage.getItem('importedChromeShortcuts') === signature) return;
+
+  const current = await loadNewTab();
+  const have = new Set(current.shortcuts.map((s) => normalizeUrl(s.url)));
+  const added = [];
+  for (const s of list) {
+    const url = normalizeUrl(String(s.url || ''));
+    if (!url || !isWebUrl(url) || have.has(url)) continue;
+    have.add(url);
+    added.push({ id: uid(), title: String(s.name || s.title || '').slice(0, 60) || hostname(url), url });
+  }
+  localStorage.setItem('importedChromeShortcuts', signature);
+  if (!added.length) return;
+  const room = MAX_SHORTCUTS - current.shortcuts.length;
+  await updateSettings({ shortcuts: [...current.shortcuts, ...added.slice(0, room)] });
+  toast(`Added ${Math.min(added.length, room)} shortcuts from Chrome`);
+}
+
 // ---- Sync with other tabs / the side panel ----------------------------------------
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
@@ -471,3 +639,4 @@ applyLayout();
 applyBackground();
 renderShortcuts();
 renderBoard();
+importChromeShortcuts();

@@ -41,7 +41,6 @@ export function formatDue(t) {
     label = date.toLocaleDateString(undefined, opts);
   }
   if (t.dueTime) label += ` · ${formatTime(t.dueTime)}`;
-  if (!t.done && dueStatus(t) === 'overdue') label = `Overdue · ${label}`;
   return label;
 }
 

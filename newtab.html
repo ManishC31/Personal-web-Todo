@@ -45,9 +45,11 @@
       <textarea name="text" rows="9" maxlength="5000" required placeholder="Describe the task…" aria-label="Task description"></textarea>
       <label id="td-date-row" class="td-date">Date <input type="date" name="due" required></label>
       <menu class="reverse">
-        <button value="save" class="primary">Add task</button>
+        <button value="save" class="primary" id="td-save">Add task</button>
         <button value="cancel" formnovalidate>Cancel</button>
-        <span class="muted small td-hint">⌘/Ctrl + Enter to add</span>
+        <button value="toggle" id="td-toggle">Mark as done</button>
+        <button value="delete" id="td-delete" class="danger" formnovalidate>Delete</button>
+        <span class="muted small td-hint">⌘/Ctrl + Enter to save</span>
       </menu>
     </form>
   </dialog>

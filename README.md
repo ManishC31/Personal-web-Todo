@@ -27,6 +27,17 @@ After you edit any file, click the reload icon on the extension's card in `chrom
 - **Shortcuts:** click **+ Add shortcut**, or use ⚙ → **Add my most visited sites**. Chrome asks for the optional
   "top sites" permission the first time you use that button. Drag tiles to reorder them. Hover a tile and click ⋯ to edit
   or remove it.
+- **Your shortcuts from Chrome's own New Tab page:** Chrome gives extensions no way to read them, so copy them with
+  a small script. Run it in Terminal from this folder:
+
+  ```bash
+  python3 tools/export-chrome-shortcuts.py
+  ```
+
+  It writes `my-shortcuts.json` here (git-ignored). Reload the extension at `chrome://extensions` and open a new tab:
+  the shortcuts are added once, skipping ones you already have. If you use another Chrome profile, pass its folder
+  name, for example `python3 tools/export-chrome-shortcuts.py "Profile 1"`. If macOS says "Operation not permitted",
+  give Terminal **Full Disk Access** in System Settings → Privacy & Security.
 - **Position:** ⚙ → *Shortcuts position*: Top, Left, Right or Bottom of the task board. Changes apply as you click.
 - **Tasks by day:** a calendar-style board that fills the screen. From left to right:
   - **Older**: everything before the days shown, grouped under its date (newest first).
@@ -34,12 +45,15 @@ After you edit any file, click the reload icon on the extension's card in `chrom
   - **Later**: everything after the days shown, grouped by date.
 
   Use **‹** and **›** to move back or ahead 10 days, and **Today** to come back. The date range is shown next to the
-  arrows. The days also scroll sideways with a trackpad swipe, Shift + mouse wheel, or the mouse wheel over a day's
-  header or a short list.
+  arrows. To scroll the days sideways: swipe sideways on a trackpad, use Shift + mouse wheel, drag the board with the
+  mouse, use the ← → keys, or drag the scrollbar under the days. The plain mouse wheel scrolls a long day up and down,
+  and scrolls sideways everywhere else.
 
   A task appears on its due date, or on the day you created it if it has no due date. Each day has a fixed height and
-  scrolls on its own. Open tasks come first (by time, then priority), finished ones at the bottom. Tick a box to mark a
-  task done.
+  scrolls on its own. Open tasks come first (by time, then priority), finished ones at the bottom.
+- **Task cards:** the first line of the text is the heading, and the rest is shown as the description. Long
+  descriptions are cut after 8 lines with **Show more**. Hover a card and click the round ✓ to mark it done (click it
+  again to undo). Click a card to open it: edit the text or date, **Mark as done**, or **Delete**.
 - **Adding tasks:**
   - **+** on a day opens a large text box for that day. Write as much as you like (Enter makes a new line) and press
     **Add task** or ⌘/Ctrl + Enter. There's no time field.
@@ -84,6 +98,7 @@ sidepanel.*      main UI
 popup.*          quick-add UI
 newtab.*         new tab page (shortcuts, layout, tasks, background)
 newtab-bg.js     paints the saved background instantly when a new tab opens
+tools/           export-chrome-shortcuts.py: copies Chrome's own New Tab shortcuts
 styles.css       shared styles (follows the system's light/dark mode)
 icons/           toolbar and store icons
 ```

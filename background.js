@@ -76,11 +76,10 @@ async function refresh() {
   const today = todayStr();
   const open = data.todos.filter((t) => !t.done);
 
-  // Badge: number of tasks due today or overdue; red when anything is overdue.
+  // Badge: number of open tasks due today or earlier.
   const due = open.filter((t) => t.due && t.due <= today);
-  const overdue = due.some((t) => t.due < today);
   await chrome.action.setBadgeText({ text: due.length ? String(due.length) : '' });
-  await chrome.action.setBadgeBackgroundColor({ color: overdue ? '#dc2626' : '#6366f1' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#6366f1' });
   await chrome.action.setBadgeTextColor?.({ color: '#ffffff' });
 
   // Reminder alarms: one per open task with a future due date + time.

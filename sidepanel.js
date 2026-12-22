@@ -79,8 +79,7 @@ function renderChips() {
 
   const smart = SMART_VIEWS.map((v) => {
     const items = open.filter((t) => v.match(t, today));
-    const danger = v.id === 'today' && items.some((t) => dueStatus(t) === 'overdue');
-    return chip(v.id, v.label, items.length, { danger });
+    return chip(v.id, v.label, items.length);
   });
   const projects = state.data.projects.map((p) =>
     chip(p.id, p.name, open.filter((t) => t.projectId === p.id).length, { color: p.color }));
