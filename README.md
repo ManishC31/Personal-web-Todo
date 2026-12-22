@@ -20,6 +20,11 @@ Chrome doesn't install unpacked extensions on other devices for you. On each dev
 (`ahfcomncheckmihjjnjnjheejnpadifh`) everywhere, which is what lets the devices share their data. Turn on Chrome Sync
 with **Extensions** (or **Sync everything**) in Chrome's settings.
 
+## Chrome Web Store
+
+`store/PUBLISHING.md` has every step and all the text for the store listing. Build the upload zip with
+`python3 tools/build-store-zip.py`. The privacy policy is in `PRIVACY.md`.
+
 ## Syncing
 
 - **What syncs:** tasks, projects, shortcuts and new tab settings. Changes reach your other devices within seconds,
@@ -130,7 +135,7 @@ icons/           toolbar and store icons
 
 ## Permissions and why
 
-`storage` / `unlimitedStorage` save your data (synced, plus local for the background and archive) · `sidePanel` provides the panel · `contextMenus` adds the
+`storage` saves your data (synced, plus local for the background and archive) · `sidePanel` provides the panel · `contextMenus` adds the
 right-click entries · `alarms` + `notifications` send reminders · `tabs` reads the current tab's title and URL when you
 save it · `favicon` shows site icons next to links · `topSites` (optional) is requested only when you click
 "Add my most visited sites".

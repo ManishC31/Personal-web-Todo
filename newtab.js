@@ -641,6 +641,8 @@ $('#nt-import-top').addEventListener('click', async () => {
 // those shortcuts, so this file is the bridge. Imported once per file version;
 // URLs you already have are skipped, and ones you delete here stay deleted.
 async function importChromeShortcuts() {
+  // Only for a copy loaded from the folder: Web Store installs have no such file.
+  if (chrome.runtime.getManifest().update_url) return;
   let file;
   try {
     const res = await fetch(chrome.runtime.getURL('my-shortcuts.json'), { cache: 'no-store' });
