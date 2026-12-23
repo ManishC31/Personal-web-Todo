@@ -82,8 +82,8 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 - **Adding tasks:**
   - **+** on a day opens a large text box for that day. Press **Enter** to save, or **Shift + Enter**
     for a new line. There's no time field.
-  - **+ Add task** next to the date range opens the same box with a **Date** field, for any date, however far
-    ahead. If that day isn't on screen, a message tells you where it went.
+  - **Add future task** next to the date range opens the same box with a **Date** field (starting at tomorrow),
+    for any date, however far ahead. If that day isn't on screen, a message tells you where it went.
 - You can hide the shortcuts (⚙ → *Show shortcuts*) or the task board (⚙ → *Show tasks by day*).
 - **Delete completed tasks / Delete all tasks:** ⚙ → click the button and confirm in the popup.
   It removes the finished tasks (or every task) on all your synced devices, including old finished ones; projects,

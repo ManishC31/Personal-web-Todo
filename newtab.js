@@ -232,10 +232,10 @@ async function openTaskDialog({ day = null, task = null } = {}) {
   const showDate = editing || !day;
 
   textArea.value = editing ? task.title : '';
-  $('#td-title').textContent = editing ? 'Task' : day ? `New task for ${longDate(day)}` : 'New task';
+  $('#td-title').textContent = editing ? 'Task' : day ? `New task for ${longDate(day)}` : 'New future task';
   $('#td-date-row').hidden = !showDate;
   dateInput.disabled = !showDate; // a hidden required field would block saving
-  dateInput.value = editing ? dayOf(task) : day || todayStr();
+  dateInput.value = editing ? dayOf(task) : day || addDays(todayStr(), 1); // future task: starts at tomorrow
   $('#td-save').textContent = editing ? 'Save' : 'Add task';
   $('#td-toggle').hidden = !editing;
   $('#td-toggle').textContent = task?.done ? 'Mark as not done' : '✓  Mark as done';
@@ -293,6 +293,17 @@ $('#task-dialog textarea').addEventListener('keydown', (e) => {
 
 $('#nt-add-task').addEventListener('click', () => openTaskDialog());
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function plusIcon() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M12 5v14M5 12h14');
+  svg.append(path);
+  return svg;
+}
+
 function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst, emptyText }) {
   const body = h('div', { class: 'day-body' });
 
@@ -325,7 +336,7 @@ function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst
         title: `Add a task for ${title === 'Today' ? 'today' : `${title}, ${sub}`}`,
         'aria-label': `Add a task for ${title}, ${sub}`,
         onclick: () => openTaskDialog({ day: addFor }),
-      }, 'Add')),
+      }, plusIcon())),
     body);
 }
 
