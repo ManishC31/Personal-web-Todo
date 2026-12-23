@@ -204,40 +204,6 @@ html, body.newtab { height: 100%; }
 .day.older .group-label, .day.later .group-label { background: transparent; }
 .group-label:first-child { margin-top: 0; }
 
-/* ---------- Background image ---------- */
-
-html.has-bg .newtab { background: #0b0d12; }
-html.has-bg .newtab::before,
-html.has-bg .newtab::after { content: ""; position: fixed; pointer-events: none; }
-html.has-bg .newtab::before {
-  inset: -40px; /* hides soft edges when blurred */
-  z-index: -2;
-  background: var(--bg-image) center / cover no-repeat;
-  filter: blur(var(--bg-blur, 0px));
-}
-html.has-bg .newtab::after { inset: 0; z-index: -1; background: rgb(0 0 0 / var(--bg-dim, 0.25)); }
-
-/* Text directly on the photo: white with a soft shadow. */
-html.has-bg .sc-title,
-html.has-bg .sc-add,
-html.has-bg .board-nav h2,
-html.has-bg .nav-btn,
-html.has-bg .nt-settings-btn { color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / 0.55); }
-html.has-bg .nt-settings-btn:hover, html.has-bg .nav-btn:hover { background: rgb(255 255 255 / 0.16); }
-html.has-bg .nav-btn svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
-html.has-bg .nt-settings-btn svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
-html.has-bg .sc-icon { background: rgb(255 255 255 / 0.92); border-color: transparent; color: #333; text-shadow: none; }
-html.has-bg .shortcut:hover, html.has-bg .shortcut:focus-within { background: rgb(255 255 255 / 0.16); }
-html.has-bg .sc-edit { color: #fff; }
-html.has-bg .sc-edit:hover { background: rgb(0 0 0 / 0.35); }
-
-/* Day columns become frosted glass. */
-html.has-bg .day {
-  background: color-mix(in srgb, var(--surface) 74%, transparent);
-  backdrop-filter: blur(16px) saturate(1.2);
-}
-html.has-bg .group-label { background: transparent; }
-
 /* ---------- Settings dialog ---------- */
 
 .position-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border: none; padding: 0; margin: 0; }
@@ -254,14 +220,6 @@ html.has-bg .group-label { background: transparent; }
 .position-picker input:checked + .pp { border-color: var(--accent); }
 .position-picker input:focus-visible + .pp { outline: 2px solid var(--accent); outline-offset: 2px; }
 .check-row { display: flex !important; align-items: center; gap: 8px; font-weight: 400 !important; font-size: 13px !important; cursor: pointer; }
-
-.bg-picker { border: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.bg-picker legend { font-weight: 600; font-size: 12px; padding: 0; margin-bottom: 6px; }
-.bg-row { display: flex; gap: 10px; align-items: center; }
-.bg-row .stack { flex: 1; }
-.bg-preview { width: 96px; height: 60px; flex: none; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2) center / cover no-repeat; }
-.range-row { display: grid !important; grid-template-columns: 40px 1fr; align-items: center; font-weight: 400 !important; }
-.range-row input { padding: 0; accent-color: var(--accent); }
 
 /* ---------- Task modal ---------- */
 

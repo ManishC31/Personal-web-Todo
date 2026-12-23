@@ -1,6 +1,6 @@
 # Local Todo privacy policy
 
-Last updated: 22 December 2026
+Last updated: 23 December 2026
 
 Local Todo is a to-do list for Chrome's new tab page. It is built to keep your data with you.
 
@@ -9,7 +9,7 @@ Local Todo is a to-do list for Chrome's new tab page. It is built to keep your d
 - **Tasks, projects, new tab shortcuts and settings** are saved in Chrome's extension storage
   (`chrome.storage.sync`). If you use Chrome Sync, Chrome copies this data between the devices signed in to your
   Chrome profile, under Google's own sync terms. If you don't, it stays on your computer.
-- **Your background image and old finished tasks** are saved only on the device where they are
+- **Old finished tasks** (older than 30 days) are saved only on the device where they are
   (`chrome.storage.local`).
 
 ## What the developer receives
@@ -24,7 +24,6 @@ developer can't see it.
 - **contextMenus:** to add selected text, links or pages as tasks from the right-click menu.
 - **tabs:** to read the title and address of the current tab, only when you choose to save it as a task.
 - **favicon:** to show site icons next to links and shortcuts.
-- **topSites** (optional): requested only if you click "Add my most visited sites", to copy them as shortcuts.
 - **New tab page:** the extension replaces Chrome's new tab page with your task board.
 
 ## Removing your data

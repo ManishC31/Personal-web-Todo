@@ -1,6 +1,6 @@
 import {
-  todosChanged, newTabChanged, syncBytesInUse, SYNC_QUOTA, BG_KEY, INBOX_ID, MAX_SHORTCUTS,
-  load, addTodo, updateTodo, deleteTodo, deleteAllTodos, loadNewTab, saveNewTab, loadBgImage, saveBgImage,
+  todosChanged, newTabChanged, syncBytesInUse, SYNC_QUOTA, INBOX_ID, MAX_SHORTCUTS,
+  load, addTodo, updateTodo, deleteTodo, deleteAllTodos, deleteCompletedTodos, loadNewTab, saveNewTab,
   todayStr, addDays, dueStatus, sortTodos, normalizeUrl, isWebUrl, uid,
 } from './storage.js';
 import { $, h, hostname, faviconUrl, toast, openDialog } from './ui.js';
@@ -10,72 +10,12 @@ const DAYS_SHOWN = 10;
 
 let settings = await loadNewTab();
 let data = await load();
-let bgImage = await loadBgImage();
 let lastDay = todayStr();
 
 // Board state
 let windowShift = 0; // days the 10-day window is moved from "ending today" (multiples of 10)
 let pendingScroll = 'end'; // where to scroll after the next render: 'end' | 'start' | null
 const expandedIds = new Set(); // cards showing their full description
-
-// ---- Background image ----------------------------------------------------------
-
-function cacheSet(key, value) {
-  try {
-    if (value) localStorage.setItem(key, value);
-    else localStorage.removeItem(key);
-  } catch {
-    // Cache is only for fast first paint; storage.local is the source of truth.
-  }
-}
-
-function applyBackground() {
-  const root = document.documentElement;
-  root.classList.toggle('has-bg', !!bgImage);
-  if (bgImage) root.style.setProperty('--bg-image', `url("${bgImage}")`);
-  else root.style.removeProperty('--bg-image');
-  root.style.setProperty('--bg-dim', String(settings.bgDim / 100));
-  root.style.setProperty('--bg-blur', `${settings.bgBlur}px`);
-  $('#bg-preview').style.backgroundImage = bgImage ? `url("${bgImage}")` : '';
-  $('#bg-remove').hidden = !bgImage;
-  cacheSet('bgImage', bgImage);
-  cacheSet('bgDim', String(settings.bgDim));
-  cacheSet('bgBlur', String(settings.bgBlur));
-}
-
-// Scales big photos down to at most 2560px and re-encodes as JPEG (usually < 1 MB).
-async function imageFileToDataUrl(file) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 2560 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL('image/jpeg', 0.86);
-}
-
-$('#bg-choose').addEventListener('click', () => $('#bg-file').click());
-
-$('#bg-file').addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  e.target.value = '';
-  if (!file) return;
-  try {
-    bgImage = await imageFileToDataUrl(file);
-  } catch {
-    toast('That file could not be read as an image.', true);
-    return;
-  }
-  applyBackground();
-  await saveBgImage(bgImage);
-});
-
-$('#bg-remove').addEventListener('click', async () => {
-  bgImage = '';
-  applyBackground();
-  await saveBgImage('');
-});
 
 // ---- Layout -------------------------------------------------------------------
 
@@ -89,7 +29,6 @@ async function updateSettings(patch) {
   const boardWasHidden = !settings.showTodos;
   settings = { ...settings, ...patch };
   applyLayout();
-  applyBackground();
   renderShortcuts();
   if (boardWasHidden && settings.showTodos) {
     pendingScroll = windowShift === 0 ? 'end' : 'start';
@@ -550,52 +489,41 @@ $('#nt-settings-btn').addEventListener('click', () => {
   form.elements.position.value = settings.position;
   form.elements.showTodos.checked = settings.showTodos;
   form.elements.showShortcuts.checked = settings.showShortcuts;
-  form.elements.bgDim.value = settings.bgDim;
-  form.elements.bgBlur.value = settings.bgBlur;
   syncBytesInUse().then((bytes) => {
-    $('#nt-sync-usage').textContent = `Tasks, shortcuts and settings sync with your Chrome profile: ${(bytes / 1024).toFixed(1)} KB of ${SYNC_QUOTA / 1024} KB used. The background image stays on this device.`;
+    $('#nt-sync-usage').textContent = `Tasks, shortcuts and settings sync with your Chrome profile: ${(bytes / 1024).toFixed(1)} KB of ${SYNC_QUOTA / 1024} KB used.`;
   });
   openDialog($('#nt-settings'));
-});
-
-// Sliders preview while dragging; the value is saved on release ('change').
-$('#nt-settings form').addEventListener('input', (e) => {
-  const { name } = e.target;
-  if (name === 'bgDim') document.documentElement.style.setProperty('--bg-dim', String(e.target.value / 100));
-  if (name === 'bgBlur') document.documentElement.style.setProperty('--bg-blur', `${e.target.value}px`);
 });
 
 // Changes apply live so you can see the layout while choosing.
 $('#nt-settings form').addEventListener('change', (e) => {
   const { name } = e.target;
-  if (name === 'bgDim' || name === 'bgBlur') updateSettings({ [name]: Number(e.target.value) });
-  else if (name === 'position') updateSettings({ position: e.target.value });
+  if (name === 'position') updateSettings({ position: e.target.value });
   else if (name === 'showTodos') updateSettings({ showTodos: e.target.checked });
   else if (name === 'showShortcuts') updateSettings({ showShortcuts: e.target.checked });
 });
 
-// Delete all tasks: the first click arms the button, a second click within a few
-// seconds deletes. Removes them on every synced device; projects, shortcuts and
+// Delete buttons: the first click arms the button, a second click within a few
+// seconds deletes. Deletes on every synced device; projects, shortcuts and
 // settings stay.
-{
-  const btn = $('#nt-delete-all');
+function confirmTwiceButton(btn, { label, count, confirmText, run, doneText }) {
   let armedUntil = 0;
   let timer = 0;
   const reset = () => {
     armedUntil = 0;
     btn.classList.remove('danger-fill');
-    btn.textContent = 'Delete all tasks';
+    btn.textContent = label;
   };
   btn.addEventListener('click', async () => {
-    const count = data.todos.length;
-    if (!count) {
+    const n = count();
+    if (!n) {
       toast('There are no tasks to delete');
       return;
     }
     if (Date.now() > armedUntil) {
       armedUntil = Date.now() + 5000;
       btn.classList.add('danger-fill');
-      btn.textContent = `Click again to delete all ${count} task${count === 1 ? '' : 's'}`;
+      btn.textContent = confirmText(n);
       clearTimeout(timer);
       timer = setTimeout(reset, 5000);
       return;
@@ -604,9 +532,9 @@ $('#nt-settings form').addEventListener('change', (e) => {
     reset();
     btn.disabled = true;
     try {
-      await deleteAllTodos();
+      await run();
       expandedIds.clear();
-      toast(`Deleted ${count} task${count === 1 ? '' : 's'}`);
+      toast(doneText(n));
     } finally {
       btn.disabled = false;
     }
@@ -617,22 +545,22 @@ $('#nt-settings form').addEventListener('change', (e) => {
   });
 }
 
-$('#nt-import-top').addEventListener('click', async () => {
-  // Optional permission, asked for only when you use this button.
-  const granted = await chrome.permissions.request({ permissions: ['topSites'] });
-  if (!granted) {
-    toast('Permission not granted, nothing imported.');
-    return;
-  }
-  const sites = await chrome.topSites.get();
-  const have = new Set(settings.shortcuts.map((s) => s.url));
-  const room = MAX_SHORTCUTS - settings.shortcuts.length;
-  const added = sites
-    .filter((s) => isWebUrl(s.url) && !have.has(s.url))
-    .slice(0, Math.min(10, room))
-    .map((s) => ({ id: uid(), title: s.title || hostname(s.url), url: s.url }));
-  await updateSettings({ shortcuts: [...settings.shortcuts, ...added] });
-  toast(added.length ? `Added ${added.length} shortcut${added.length === 1 ? '' : 's'}` : 'No new sites to add');
+const plural = (n) => `${n} task${n === 1 ? '' : 's'}`;
+
+confirmTwiceButton($('#nt-delete-done'), {
+  label: 'Delete completed tasks',
+  count: () => data.todos.filter((t) => t.done).length,
+  confirmText: (n) => `Click again to delete ${plural(n)}`,
+  run: deleteCompletedTodos,
+  doneText: (n) => `Deleted ${plural(n)}`,
+});
+
+confirmTwiceButton($('#nt-delete-all'), {
+  label: 'Delete all tasks',
+  count: () => data.todos.length,
+  confirmText: (n) => `Click again to delete all ${plural(n)}`,
+  run: deleteAllTodos,
+  doneText: (n) => `Deleted ${plural(n)}`,
 });
 
 // Shortcuts copied from Chrome's own New Tab page by tools/export-chrome-shortcuts.py,
@@ -683,13 +611,8 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   if (newTabChanged(changes, area) && !$('#shortcut-dialog').open) {
     settings = await loadNewTab();
     applyLayout();
-    applyBackground();
     renderShortcuts();
     renderBoard();
-  }
-  if (area === 'local' && changes[BG_KEY]) {
-    bgImage = await loadBgImage();
-    applyBackground();
   }
 });
 
@@ -703,7 +626,6 @@ setInterval(() => {
 }, 60_000);
 
 applyLayout();
-applyBackground();
 renderShortcuts();
 renderBoard();
 importChromeShortcuts();

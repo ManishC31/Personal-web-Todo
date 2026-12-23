@@ -29,7 +29,7 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 
 - **What syncs:** tasks, projects, shortcuts and new tab settings. Changes reach your other devices within seconds,
   and open pages update by themselves.
-- **What stays on each device:** the background image (too big to sync), and finished tasks older than 30 days. To
+- **What stays on each device:** finished tasks older than 30 days. To
   stay under Chrome Sync's limit of about 100 KB, old finished tasks move into this device's own storage. They still
   show in the Older column. If sync fills up anyway, all finished tasks move to this device; if it's still full, you
   get a message asking you to delete some tasks. ⚙ shows how much you use.
@@ -37,7 +37,7 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
   same task is changed on two devices at once, the last change wins.
 - **Upgrading from 1.x (local only):** 2.0 has a new fixed ID, so Chrome treats it as a new extension and can't see
   the old data. Before reloading: side panel → ⚙ → **Export backup**. Then remove the old Local Todo, load this
-  folder again, and use **Import backup**. Pick the background image again.
+  folder again, and use **Import backup**.
 
 ## Using it
 
@@ -50,8 +50,7 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 
 ### New tab page
 
-- **Shortcuts:** click **+ Add shortcut**, or use ⚙ → **Add my most visited sites**. Chrome asks for the optional
-  "top sites" permission the first time you use that button. Drag tiles to reorder them. Hover a tile and click ⋯ to edit
+- **Shortcuts:** click **+ Add shortcut**. Drag tiles to reorder them. Hover a tile and click ⋯ to edit
   or remove it.
 - **Your shortcuts from Chrome's own New Tab page:** Chrome gives extensions no way to read them, so copy them with
   a small script. Run it in Terminal from this folder:
@@ -85,14 +84,10 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
     for a new line. There's no time field.
   - **+ Add task** next to the date range opens the same box with a **Date** field, for any date, however far
     ahead. If that day isn't on screen, a message tells you where it went.
-- **Background image:** ⚙ → *Background image* → **Choose image…**, then adjust **Dim** and **Blur** so the text
-  stays readable. The image is resized (max 2560 px) and stored locally. It isn't included in backups, so keep the
-  original file.
-  Chrome doesn't let extensions read the background set in Chrome's own theme or "Customize Chrome" panel. To use
-  the same picture, pick that image file here.
 - You can hide the shortcuts (⚙ → *Show shortcuts*) or the task board (⚙ → *Show tasks by day*).
-- **Delete all tasks:** ⚙ → **Delete all tasks**, then click again within 5 seconds to confirm. It removes every task
-  on all your synced devices (including old finished ones); projects, shortcuts and settings stay. It can't be undone.
+- **Delete completed tasks / Delete all tasks:** ⚙ → click the button, then click again within 5 seconds to confirm.
+  It removes the finished tasks (or every task) on all your synced devices, including old finished ones; projects,
+  shortcuts and settings stay. It can't be undone.
 - There's no search box on purpose: type in the address bar to search, as you would on any page.
 - The first time you open a new tab after installing, Chrome asks whether to keep the change. Choose **Keep it**.
   To go back to Chrome's page, remove or turn off the extension.
@@ -123,8 +118,7 @@ background.js    service worker: right-click menus, keeps archived tasks from ot
 ui.js            shared UI helpers (element builder, date labels, toasts, dialogs)
 sidepanel.*      main UI
 popup.*          quick-add UI
-newtab.*         new tab page (shortcuts, layout, tasks, background)
-newtab-bg.js     paints the saved background instantly when a new tab opens
+newtab.*         new tab page (shortcuts, layout, tasks)
 tools/           export-chrome-shortcuts.py: copies Chrome's own New Tab shortcuts
 styles.css       shared styles (follows the system's light/dark mode)
 icons/           toolbar and store icons
@@ -132,10 +126,9 @@ icons/           toolbar and store icons
 
 ## Permissions and why
 
-`storage` saves your data (synced, plus local for the background and archive) · `sidePanel` provides the panel · `contextMenus` adds the
+`storage` saves your data (synced, plus a local archive of old finished tasks) · `sidePanel` provides the panel · `contextMenus` adds the
 right-click entries · `tabs` reads the current tab's title and URL when you
-save it · `favicon` shows site icons next to links · `topSites` (optional) is requested only when you click
-"Add my most visited sites".
+save it · `favicon` shows site icons next to links.
 
 Chrome will warn that `tabs` can "read your browsing history". The extension only reads the active tab's
 title and URL when you ask it to save one, and nothing leaves your machine.

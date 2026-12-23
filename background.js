@@ -1,5 +1,5 @@
 // Service worker: right-click menus, and archiving tasks another device moved out of sync.
-import { archiveRemoved, addTodo, isWebUrl } from './storage.js';
+import { archiveRemoved, addTodo, isWebUrl, BG_KEY } from './storage.js';
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -8,6 +8,7 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({ id: 'add-page', title: 'Add this page to Todo', contexts: ['page'] });
   });
   chrome.action.setBadgeText({ text: '' }); // older versions showed a count here
+  chrome.storage.local.remove(BG_KEY); // older versions stored a background image
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {

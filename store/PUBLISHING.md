@@ -29,7 +29,6 @@ Local Todo turns your new tab page into a simple, calm to-do board.
 • Quick add: add a task from any day, from the toolbar button (Cmd/Ctrl+Shift+K), or by right-clicking selected text, a link or a page.
 • Done with one click: hover a task and click the tick.
 • Shortcuts: your favourite sites on the new tab, in the order you like. Show or hide them.
-• Your background: pick any image, with dim and blur.
 • Light and dark: follows your system.
 • Syncs with your Chrome profile: tasks, shortcuts and settings follow you to every device signed in to Chrome. No extra account.
 
@@ -63,7 +62,6 @@ A to-do list on Chrome's new tab page: plan and track your tasks by day, with qu
 | contextMenus | Adds right-click entries to save selected text, a link or the current page as a task. |
 | tabs | Reads the active tab's title and URL only when the user saves the current page as a task from the side panel. |
 | favicon | Shows site icons next to saved links and new tab shortcuts. |
-| topSites (optional) | Requested only when the user clicks "Add my most visited sites", to add them as shortcuts. |
 | New tab override | The extension's main page is the to-do board shown on the new tab page. |
 
 **Remote code:** No, I am not using remote code. (All scripts are in the package.)
@@ -92,6 +90,6 @@ The store gives the extension a new ID, so it starts empty:
 1. In the unpacked copy: side panel → ⚙ → **Export backup**.
 2. Remove the unpacked Local Todo at `chrome://extensions`.
 3. Install from your store link, open a new tab and click **Keep it**.
-4. Side panel → ⚙ → **Import backup**. Pick the background image again.
+4. Side panel → ⚙ → **Import backup**.
 
 On your other devices, Chrome Sync installs store extensions automatically; otherwise open the store link there.

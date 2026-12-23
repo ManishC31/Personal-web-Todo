@@ -10,7 +10,7 @@
 //
 // Chrome Sync allows about 100 KB in total, so finished tasks older than ARCHIVE_DAYS
 // move to this device's chrome.storage.local (ARCHIVE_KEY) and leave sync. Each device
-// keeps its own archive. The background image stays local too.
+// keeps its own archive.
 
 const sync = chrome.storage.sync;
 const local = chrome.storage.local;
@@ -207,13 +207,15 @@ async function writeData(next, { all, archive }, archiveAllDone = false) {
 // Another device removed a finished task from sync to archive it: keep a copy here
 // too, unless it was deleted on purpose. Called by the background worker.
 export async function archiveRemoved(changes) {
-  // "Delete all tasks" on any device: clear this device's archive too, archive nothing.
-  if (changes.clearedAt?.newValue) {
+  // "Delete all tasks" / "Delete completed tasks" on any device: this device's archive
+  // only holds finished tasks, so clear it too, and archive nothing.
+  if (changes.clearedAt?.newValue || changes.clearedDoneAt?.newValue) {
     await withLock(() => local.remove(ARCHIVE_KEY));
     return;
   }
-  const { clearedAt } = await sync.get('clearedAt');
-  if (clearedAt && Date.now() - clearedAt < 120_000) return;
+  const { clearedAt, clearedDoneAt } = await sync.get(['clearedAt', 'clearedDoneAt']);
+  const recent = (t) => t && Date.now() - t < 120_000;
+  if (recent(clearedAt) || recent(clearedDoneAt)) return;
   const deleted = new Set(changes.deleted?.newValue || (await sync.get('deleted')).deleted || []);
   const incoming = [];
   for (const [key, c] of Object.entries(changes)) {
@@ -344,6 +346,23 @@ export async function deleteAllTodos() {
   });
 }
 
+// Deletes every finished task on this device and, through sync, on all others.
+export async function deleteCompletedTodos() {
+  await ready();
+  return withLock(async () => {
+    const all = await sync.get(null);
+    const keys = Object.keys(all).filter((k) => isTodoKey(k) && all[k]?.done);
+    try {
+      await sync.set({ clearedDoneAt: Date.now() }); // first, so other devices don't archive
+      if (keys.length) await sync.remove(keys);
+    } catch (err) {
+      throw friendlyError(err);
+    }
+    await local.remove(ARCHIVE_KEY); // the archive only holds finished tasks
+    return keys.length;
+  });
+}
+
 export const deleteTodos = (ids) =>
   mutate((d) => {
     const set = new Set(ids);
@@ -392,28 +411,11 @@ export function normalizeNewTab(raw) {
     position: SHORTCUT_POSITIONS.includes(raw?.position) ? raw.position : 'top',
     showTodos: raw?.showTodos !== false,
     showShortcuts: raw?.showShortcuts !== false,
-    bgDim: clampNum(raw?.bgDim, 0, 70, 25), // % darkening over the background image
-    bgBlur: clampNum(raw?.bgBlur, 0, 20, 0), // px
   };
 }
 
-function clampNum(v, min, max, fallback) {
-  return Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback;
-}
-
-// The background image is kept on this device only (it can be ~1 MB, far over the
-// sync limit) and is not part of backups, so exports stay small.
+// Key of the background image older versions stored on this device (removed on update).
 export const BG_KEY = 'localTodoBgImage';
-
-export async function loadBgImage() {
-  const v = (await chrome.storage.local.get(BG_KEY))[BG_KEY];
-  return typeof v === 'string' && v.startsWith('data:image/') ? v : '';
-}
-
-export async function saveBgImage(dataUrl) {
-  if (dataUrl) await chrome.storage.local.set({ [BG_KEY]: dataUrl });
-  else await chrome.storage.local.remove(BG_KEY);
-}
 
 const SC_CHUNK_BYTES = 7000;
 

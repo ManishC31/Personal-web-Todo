@@ -6,7 +6,6 @@
   <title>New Tab</title>
   <!-- Blank tab icon, like Chrome's own New Tab (otherwise Chrome shows the extension icon). -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22/%3E">
-  <script src="newtab-bg.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="newtab.css">
   <script type="module" src="newtab.js"></script>
@@ -84,29 +83,13 @@
         <label><input type="radio" name="position" value="right"><span class="pp pp-right"><i></i><b></b></span>Right</label>
         <label><input type="radio" name="position" value="bottom"><span class="pp pp-bottom"><i></i><b></b></span>Bottom</label>
       </fieldset>
-      <fieldset class="bg-picker">
-        <legend>Background image</legend>
-        <div class="bg-row">
-          <div id="bg-preview" class="bg-preview" aria-hidden="true"></div>
-          <div class="stack">
-            <button type="button" id="bg-choose">Choose image…</button>
-            <button type="button" id="bg-remove" class="danger">Remove</button>
-          </div>
-        </div>
-        <input type="file" id="bg-file" accept="image/*" hidden>
-        <label class="range-row">Dim <input type="range" name="bgDim" min="0" max="70" step="5"></label>
-        <label class="range-row">Blur <input type="range" name="bgBlur" min="0" max="20" step="1"></label>
-      </fieldset>
       <label class="check-row"><input type="checkbox" name="showShortcuts"> Show shortcuts</label>
       <label class="check-row"><input type="checkbox" name="showTodos"> Show tasks by day</label>
-      <div class="stack">
-        <button type="button" id="nt-import-top">Add my most visited sites</button>
-      </div>
       <p class="muted small" id="nt-sync-usage"></p>
       <div class="stack">
+        <button type="button" id="nt-delete-done" class="danger">Delete completed tasks</button>
         <button type="button" id="nt-delete-all" class="danger">Delete all tasks</button>
       </div>
-      <p class="muted small">Tip: drag shortcuts to reorder them. Hover a shortcut and click ⋯ to edit or remove it. You can still search from the address bar.</p>
       <menu><button value="close" class="primary">Done</button></menu>
     </form>
   </dialog>
