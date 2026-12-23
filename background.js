@@ -27,6 +27,20 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (fields) addTodo(fields);
 });
 
+// Cmd/Ctrl+K: on Local Todo's new tab, open today's task box there; anywhere else, open the quick-add
+// popup (its date starts at today). If Chrome can't open the popup, open a new tab with the box.
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== 'new-task-today') return;
+  tab ??= (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
+  const handled = tab ? await chrome.runtime.sendMessage({ type: 'new-task-today', tabId: tab.id }).catch(() => false) : false;
+  if (handled) return;
+  try {
+    await chrome.action.openPopup();
+  } catch {
+    chrome.tabs.create({ url: 'newtab.html#new-task' });
+  }
+});
+
 // Finished tasks another device archived (removed from sync) are kept on this device too.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'sync') archiveRemoved(changes).catch(console.error);

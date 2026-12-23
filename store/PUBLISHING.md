@@ -27,7 +27,7 @@ Local Todo turns your new tab page into a simple, calm to-do board.
 • Tasks by day: the last 10 days side by side, like a calendar, with Older and Later columns for everything else. Move back or ahead 10 days, or scroll sideways.
 • Write freely: each task is a note. The first line is the heading, the rest is the description. Press Enter to save.
 • Plan ahead: "Add future task" puts a task on any date, or use the + on any day.
-• Quick add: from the toolbar button (Cmd/Ctrl+Shift+K), or by right-clicking selected text, a link or a page.
+• Quick add: press Cmd+K (Ctrl+K on Windows) for a new task today, click the toolbar button, or right-click selected text, a link or a page.
 • Done with one click: hover a task and click the tick.
 • Shortcuts: your favourite sites on the new tab, in the order you like.
 • Bookmarks bar: show your bookmarks on one line and pick which ones appear. Right-click a bookmark to open, edit, copy or hide it, just like Chrome's bookmarks bar.

@@ -306,6 +306,31 @@ $('#task-dialog textarea').addEventListener('keydown', (e) => {
 
 $('#nt-add-task').addEventListener('click', () => openTaskDialog());
 
+// Cmd/Ctrl+K: new task for today (unless another box is already open).
+function newTaskToday() {
+  if (!document.querySelector('dialog[open]')) openTaskDialog({ day: todayStr() });
+}
+document.addEventListener('keydown', (e) => {
+  // Inside an open box the key keeps its normal meaning (e.g. Ctrl+K in a text field on Mac).
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) {
+    e.preventDefault();
+    newTaskToday();
+  }
+});
+// The same key as a Chrome shortcut (works even when the address bar has focus): the service worker
+// asks every open new tab, and only the one in the active tab answers.
+let ownTabId;
+chrome.tabs.getCurrent((t) => { ownTabId = t?.id; });
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg?.type !== 'new-task-today' || ownTabId === undefined || msg.tabId !== ownTabId) return;
+  newTaskToday();
+  sendResponse(true);
+});
+if (location.hash === '#new-task') {
+  history.replaceState(null, '', location.pathname);
+  newTaskToday();
+}
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 function plusIcon() {
   const svg = document.createElementNS(SVG_NS, 'svg');

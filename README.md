@@ -43,7 +43,8 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 
 | Where | What it does |
 |---|---|
-| **Toolbar icon** or `⌘/Ctrl+Shift+K` | Quick add: the same task box as the new tab (text and a date). Enter saves, Shift + Enter adds a new line |
+| `⌘K` (Mac) / `Ctrl+K` | New task for today. On the new tab it opens the task box there; on any other page it opens the quick-add popup. Change it at chrome://extensions/shortcuts |
+| **Toolbar icon** | Quick add: the same task box as the new tab (text and a date). Enter saves, Shift + Enter adds a new line |
 | **Side panel** (Chrome's side panel menu, or right-click → Add to Local Todo) | The main workspace: Today / Upcoming / All views, projects, search, edit, complete |
 | **Right-click** on a page | "Add this page to Todo", "Add link to Todo", or select text → "Add "…" to Todo" |
 | **New tab page** | Replaces Chrome's new tab: your shortcuts and a full-width, day-by-day task board. No Google search box |
