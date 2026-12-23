@@ -405,12 +405,19 @@ function cleanShortcut(s) {
   return { id: s.id, title: str(s.title, 60).trim() || fallback, url: s.url };
 }
 
+export const THEMES = ['system', 'light', 'dark'];
+
 export function normalizeNewTab(raw) {
   return {
     shortcuts: (Array.isArray(raw?.shortcuts) ? raw.shortcuts : []).map(cleanShortcut).filter(Boolean).slice(0, MAX_SHORTCUTS),
     position: SHORTCUT_POSITIONS.includes(raw?.position) ? raw.position : 'top',
     showTodos: raw?.showTodos !== false,
     showShortcuts: raw?.showShortcuts !== false,
+    theme: THEMES.includes(raw?.theme) ? raw.theme : 'system',
+    showBookmarks: raw?.showBookmarks === true,
+    // Bookmarks chosen with Customize (URL hashes), or null for "the first 10".
+    // (An earlier test version saved this as "bm" with every bookmark ticked; it's ignored.)
+    bmPick: Array.isArray(raw?.bmPick) ? raw.bmPick.filter((k) => typeof k === 'string' && k.length <= 16).slice(0, 200) : null,
   };
 }
 

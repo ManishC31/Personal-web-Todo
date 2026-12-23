@@ -55,13 +55,25 @@ export function faviconUrl(pageUrl, size = 16) {
 }
 
 let toastTimer;
-export function toast(message, isError = false) {
+// action: optional { label, run } shown as a button in the toast (e.g. Undo).
+export function toast(message, isError = false, action = null) {
   const el = $('#toast');
-  el.textContent = message;
+  el.replaceChildren(message);
+  if (action) {
+    el.append(h('button', {
+      type: 'button',
+      class: 'toast-action',
+      onclick: () => {
+        el.classList.remove('show');
+        action.run();
+      },
+    }, action.label));
+  }
   el.classList.toggle('error', isError);
+  el.classList.toggle('has-action', !!action);
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('show'), action ? 6000 : 2400);
 }
 
 // Shows a <dialog> and resolves with the value of the button that closed it.

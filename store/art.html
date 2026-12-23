@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Local Todo store art</title>
+<!-- Source for every Chrome Web Store image. The hash picks one:
+       #shot-1 … #shot-6   screenshots, render at 1280x800
+       #small              small promo tile, render at 440x280
+       #marquee            marquee promo tile, render at 1400x560
+     Raw app captures (2560x1600, sample data) live in store/source/. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  /* Same monochrome glow as the app. */
+  body.dark {
+    color: #f5f5f7;
+    background:
+      radial-gradient(60% 55% at 50% -10%, rgb(255 255 255 / 0.16), transparent 70%),
+      radial-gradient(50% 50% at 0% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+      radial-gradient(50% 50% at 100% 100%, rgb(255 255 255 / 0.05), transparent 70%),
+      #09090b;
+  }
+  body.light {
+    color: #1d1d1f;
+    background:
+      radial-gradient(60% 55% at 50% -10%, rgb(255 255 255 / 1), transparent 70%),
+      radial-gradient(50% 50% at 0% 100%, rgb(255 255 255 / 0.6), transparent 70%),
+      radial-gradient(70% 60% at 100% 110%, rgb(20 20 30 / 0.08), transparent 70%),
+      #e6e8eb;
+  }
+  .muted { color: rgb(245 245 247 / 0.62); }
+  .light .muted { color: rgb(29 29 31 / 0.6); }
+
+  /* ---------- Screenshots ---------- */
+  .shot { position: absolute; inset: 0; }
+  .shot header { position: absolute; top: 54px; left: 0; right: 0; text-align: center; padding: 0 120px; }
+  .shot .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 14px;
+  }
+  .shot .eyebrow img { width: 22px; height: 22px; }
+  .shot h1 { font-size: 42px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
+  .shot p { margin-top: 12px; font-size: 19px; line-height: 1.45; }
+  .window {
+    position: absolute; left: 50%; top: 226px; width: 1060px; transform: translateX(-50%);
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 40px 100px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .light .window { box-shadow: 0 40px 90px rgb(30 35 50 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.08); }
+  .window img { display: block; width: 100%; }
+  /* Thin browser strip so it reads as Chrome's new tab. */
+  .chrome {
+    height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px;
+    background: #1c1c1f; border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .light .chrome { background: #dfe1e5; border-bottom-color: rgb(0 0 0 / 0.06); }
+  .chrome i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .chrome i:nth-child(2) { background: #febc2e; }
+  .chrome i:nth-child(3) { background: #28c840; }
+  .chrome .tab {
+    margin-left: 14px; height: 26px; align-self: flex-end; padding: 0 14px;
+    display: flex; align-items: center; gap: 8px; border-radius: 9px 9px 0 0;
+    font-size: 12px; background: #2a2a2e; color: #e8e8ea;
+  }
+  .light .chrome .tab { background: #f4f5f7; color: #3c4043; }
+  .chrome .tab img { width: 14px; height: 14px; }
+
+  /* ---------- Small tile 440x280 ---------- */
+  .small { position: absolute; inset: 0; display: flex; align-items: center; gap: 22px; padding: 0 30px 0 34px; }
+  .small .text { flex: 1; min-width: 0; }
+  .small .text img { width: 54px; height: 54px; display: block; }
+  .small h1 { margin-top: 16px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .small p { margin-top: 8px; font-size: 15px; line-height: 1.4; }
+  /* Three glass day columns, today ticked: the logo idea as a tiny board. */
+  .mini { display: flex; align-items: flex-end; gap: 8px; height: 190px; flex: none; }
+  .mini .col {
+    width: 52px; padding: 7px 6px; border-radius: 12px;
+    background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .mini .col.today { background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.22); }
+  .mini .card { height: 16px; border-radius: 5px; background: rgb(255 255 255 / 0.16); }
+  .mini .card.tall { height: 26px; }
+  .mini .card.done { background: rgb(255 255 255 / 0.07); }
+  .mini .card.tick { position: relative; background: #1a73e8; }
+  .mini .card.tick::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 5px;
+    border: solid #fff; border-width: 0 0 2px 2px; transform: translate(-50%, -70%) rotate(-45deg);
+  }
+
+  /* ---------- Marquee 1400x560 ---------- */
+  .marquee { position: absolute; inset: 0; padding: 92px 0 0 96px; }
+  .marquee .brand { display: flex; align-items: center; gap: 16px; }
+  .marquee .brand img { width: 60px; height: 60px; }
+  .marquee .brand span { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .marquee h1 { margin-top: 34px; font-size: 54px; line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; max-width: 520px; }
+  .marquee p { margin-top: 18px; font-size: 20px; line-height: 1.45; max-width: 470px; }
+  .marquee .pills { display: flex; gap: 10px; margin-top: 30px; }
+  .marquee .pills span {
+    padding: 8px 15px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.12);
+  }
+  .marquee .window { left: auto; right: -150px; top: 74px; width: 820px; transform: none; }
+</style>
+</head>
+<body>
+<script>
+  const SHOTS = {
+    'shot-1': ['dark', 'board-dark', 'Your week, on every new tab',
+      'Tasks sorted by day: today in the middle, earlier days on the left, later on the right.'],
+    'shot-2': ['light', 'board-light', 'Light or dark, it fits right in',
+      'Your shortcuts and bookmarks sit just above your tasks.'],
+    'shot-3': ['dark', 'task-dark', 'Write it down in a second',
+      'Press Enter to save. Change the date, mark it done or delete it from the same box.'],
+    'shot-4': ['light', 'bookmarks-light', 'Pick the bookmarks you want',
+      'Choose from your bookmarks bar. As many as fit stay on one tidy line.'],
+    'shot-5': ['dark', 'menu-dark', 'Right-click, just like Chrome',
+      'Open in a new tab or window, edit, copy the link or hide a bookmark.'],
+    'shot-6': ['dark', 'settings-dark', 'Private by design',
+      'No account and no tracking. Your tasks sync only through your own Chrome profile.'],
+  };
+  const key = location.hash.slice(1) || 'shot-1';
+  const html = (s) => document.body.insertAdjacentHTML('beforeend', s);
+  const LOGO = '../icons/logo.svg';
+  const windowHtml = (theme, file) => `
+    <div class="window">
+      <div class="chrome"><i></i><i></i><i></i>
+        <div class="tab"><img src="../icons/icon32.png" alt="">New Tab</div></div>
+      <img src="source/${file}.png" alt="">
+    </div>`;
+  if (SHOTS[key]) {
+    const [theme, file, title, text] = SHOTS[key];
+    document.body.className = theme;
+    html(`<section class="shot">
+      <header>
+        <div class="eyebrow"><img src="${LOGO}" alt="">Local Todo</div>
+        <h1>${title}</h1>
+        <p class="muted">${text}</p>
+      </header>
+      ${windowHtml(theme, file)}
+    </section>`);
+  } else if (key === 'small') {
+    document.body.className = 'dark';
+    html(`<section class="small">
+      <div class="text">
+        <img src="${LOGO}" alt="">
+        <h1>Local Todo</h1>
+        <p class="muted">Your tasks by day, on every new tab.</p>
+      </div>
+      <div class="mini" aria-hidden="true">
+        <div class="col" style="height:120px"><div class="card done"></div><div class="card"></div></div>
+        <div class="col" style="height:155px"><div class="card done"></div><div class="card"></div><div class="card tall"></div></div>
+        <div class="col today" style="height:190px"><div class="card tall"></div><div class="card"></div><div class="card"></div><div class="card tick"></div></div>
+      </div>
+    </section>`);
+  } else if (key === 'marquee') {
+    document.body.className = 'dark';
+    html(`<section class="marquee">
+      <div class="brand"><img src="${LOGO}" alt=""><span>Local Todo</span></div>
+      <h1>Your tasks by day, on every new tab.</h1>
+      <p class="muted">Plan the week at a glance, keep your shortcuts and bookmarks close, and stay private.</p>
+      <div class="pills"><span>Light &amp; dark</span><span>Bookmarks bar</span><span>No account</span></div>
+      ${windowHtml('dark', 'board-dark')}
+    </section>`);
+  }
+</script>
+</body>
+</html>

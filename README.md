@@ -71,7 +71,7 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
 
   Use **‹** and **›** to move back or ahead 10 days, and **Today** to come back. The date range is shown next to the
   arrows. To scroll the days sideways: swipe sideways on a trackpad, use Shift + mouse wheel, drag the board with the
-  mouse, use the ← → keys, or drag the scrollbar under the days. The plain mouse wheel scrolls a long day up and down,
+  mouse, or use the ← → keys. There is no scrollbar: a soft fade at the left or right edge shows there are more days that way. The plain mouse wheel scrolls a long day up and down,
   and scrolls sideways everywhere else.
 
   A task appears on its due date, or on the day you created it if it has no due date. Each day has a fixed height and
@@ -84,6 +84,13 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
     for a new line. There's no time field.
   - **Add future task** next to the date range opens the same box with a **Date** field (starting at tomorrow),
     for any date, however far ahead. If that day isn't on screen, a message tells you where it went.
+- **Bookmarks bar:** ⚙ → *Show bookmarks*. One line at the top shows as many bookmarks from Chrome's bookmarks bar as fit. **Customize** at the
+  end lets you tick which ones to show, including bookmarks inside folders. Until you do, the first 10 are shown;
+  **Reset to default** goes back to those. Right-click a bookmark for the same options as Chrome's bookmarks bar:
+  open in a new tab, window or Incognito window, Edit…, Copy link, Delete (with Undo), Hide from new tab and
+  Bookmark manager. Your choice syncs; bookmarks themselves sync through Chrome as usual.
+- **Theme:** ⚙ → *Theme* → **System**, **Light** or **Dark**. System follows your computer's setting. The choice
+  applies to the new tab, side panel and quick add, and syncs to your other devices.
 - You can hide the shortcuts (⚙ → *Show shortcuts*) or the task board (⚙ → *Show tasks by day*).
 - **Delete completed tasks / Delete all tasks:** ⚙ → click the button and confirm in the popup.
   It removes the finished tasks (or every task) on all your synced devices, including old finished ones; projects,
@@ -119,16 +126,20 @@ ui.js            shared UI helpers (element builder, date labels, toasts, dialog
 sidepanel.*      main UI
 popup.*          quick-add UI
 newtab.*         new tab page (shortcuts, layout, tasks)
-tools/           export-chrome-shortcuts.py: copies Chrome's own New Tab shortcuts
-styles.css       shared styles (follows the system's light/dark mode)
-icons/           toolbar and store icons
+newtab-bookmarks.js  bookmarks bar on the new tab: Customize picker and right-click menu
+theme.js         applies the System / Light / Dark theme before the page draws
+tools/           export-chrome-shortcuts.py: copies Chrome's own New Tab shortcuts; build-store-zip.py builds the upload zip
+styles.css       shared styles and both themes
+icons/           toolbar and store icons (logo.svg is the source)
+store/           Web Store screenshots, promo tiles, art.html that makes them, and PUBLISHING.md
 ```
 
 ## Permissions and why
 
 `storage` saves your data (synced, plus a local archive of old finished tasks) · `sidePanel` provides the panel · `contextMenus` adds the
 right-click entries · `tabs` reads the current tab's title and URL when you
-save it · `favicon` shows site icons next to links.
+save it · `favicon` shows site icons next to links · `bookmarks` shows your bookmarks bar for
+*Show bookmarks*, and edits or deletes a bookmark only when you choose that from its right-click menu.
 
 Chrome will warn that `tabs` can "read your browsing history". The extension only reads the active tab's
 title and URL when you ask it to save one, and nothing leaves your machine.

@@ -24,6 +24,9 @@ developer can't see it.
 - **contextMenus:** to add selected text, links or pages as tasks from the right-click menu.
 - **tabs:** to read the title and address of the current tab, only when you choose to save it as a task.
 - **favicon:** to show site icons next to links and shortcuts.
+- **bookmarks:** used only when you turn on "Show bookmarks", to show bookmarks from your bookmarks bar
+  on the new tab. A bookmark is changed or deleted only when you choose Edit or Delete on it there.
+  Bookmarks never leave your browser.
 - **New tab page:** the extension replaces Chrome's new tab page with your task board.
 
 ## Removing your data

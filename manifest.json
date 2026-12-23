@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Local Todo",
   "short_name": "Todo",
-  "version": "2.4.2",
-  "description": "A to-do board on your new tab page: tasks by day, quick add and shortcuts. Syncs with your Chrome profile.",
+  "version": "2.5.0",
+  "description": "A to-do board on your new tab page: tasks by day, quick add, shortcuts and bookmarks. Syncs with your Chrome profile.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjvwgvVbJkJfRpbokZ1rz48ddc+VQ4gLHv5EBsbv1pME53OVdJScgUPOqwAr89mDEjQMABfhD/EFSbXqpSWzkS1sG+duQqnlIT/nRTnXApjEURmOb6RS2xqQ2IEqm1k//Q5YlSQ0iX61oOepoUP7px/CM8ePXiUxlN9MIPedjjpxbg+1epaY59VrawVSgaeoH7+Oz2EbwizkSUWLcH60TTbibOqZTpkhqFXQDZKbUQpFx/M5Js/ygIopmDBQg8qGdhM98HIX01oHVJEKkpoCdU18p3N7/3A98OBHiIG22j3aE734ABvMwa96aQ5YBr/tM0YbuunajKX8xmyxR2ZViawIDAQAB",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -11,7 +11,8 @@
     "sidePanel",
     "contextMenus",
     "tabs",
-    "favicon"
+    "favicon",
+    "bookmarks"
   ],
   "chrome_url_overrides": {
     "newtab": "newtab.html"

@@ -4,6 +4,7 @@ import {
   todayStr, addDays, dueStatus, sortTodos, normalizeUrl, isWebUrl, uid,
 } from './storage.js';
 import { $, h, hostname, faviconUrl, toast, openDialog } from './ui.js';
+import { initBookmarks } from './newtab-bookmarks.js';
 
 // Number of day columns shown (ending with today). Anything earlier goes to "Older".
 const DAYS_SHOWN = 10;
@@ -23,7 +24,10 @@ function applyLayout() {
   $('#nt-layout').className = `nt-layout pos-${settings.position}${settings.showTodos ? '' : ' no-todos'}`;
   $('#nt-board').hidden = !settings.showTodos;
   $('#nt-shortcuts').hidden = !settings.showShortcuts;
+  bookmarks?.render();
 }
+
+const bookmarks = initBookmarks({ getSettings: () => settings, updateSettings: (p) => updateSettings(p) });
 
 async function updateSettings(patch) {
   const boardWasHidden = !settings.showTodos;
@@ -232,13 +236,14 @@ async function openTaskDialog({ day = null, task = null } = {}) {
   const showDate = editing || !day;
 
   textArea.value = editing ? task.title : '';
-  $('#td-title').textContent = editing ? 'Task' : day ? `New task for ${longDate(day)}` : 'New future task';
+  $('#td-title').textContent = editing ? 'Edit task' : day ? `New task · ${longDate(day)}` : 'New future task';
   $('#td-date-row').hidden = !showDate;
   dateInput.disabled = !showDate; // a hidden required field would block saving
   dateInput.value = editing ? dayOf(task) : day || addDays(todayStr(), 1); // future task: starts at tomorrow
   $('#td-save').textContent = editing ? 'Save' : 'Add task';
   $('#td-toggle').hidden = !editing;
-  $('#td-toggle').textContent = task?.done ? 'Mark as not done' : '✓  Mark as done';
+  $('#td-toggle-label').textContent = task?.done ? 'Completed' : 'Mark as done';
+  $('#td-toggle').title = task?.done ? 'Mark as not done' : 'Mark as done';
   $('#td-toggle').classList.toggle('undo', !!task?.done);
   $('#td-delete').hidden = !editing;
 
@@ -284,6 +289,14 @@ $('#task-dialog textarea').addEventListener('keydown', (e) => {
   $('#td-delete').addEventListener('click', () => dlg.close('delete'));
   $('#td-toggle').addEventListener('click', () => {
     if (form.reportValidity()) dlg.close('toggle');
+  });
+  // The whole date chip opens Chrome's date picker (its own icon is hidden).
+  $('#td-date-row').addEventListener('click', () => {
+    try {
+      form.elements.due.showPicker();
+    } catch {
+      // Not allowed right now (e.g. already open); typing the date still works.
+    }
   });
   // Click outside the box (on the dimmed backdrop) closes it too.
   dlg.addEventListener('click', (e) => {
@@ -340,6 +353,16 @@ function column({ key, cls = '', title, sub, items, addFor, grouped, newestFirst
     body);
 }
 
+// Fades the board's left/right edge while there are more days off-screen that way.
+function updateEdgeFades() {
+  const s = $('#board-scroll');
+  const max = s.scrollWidth - s.clientWidth;
+  s.classList.toggle('more-left', s.scrollLeft > 2);
+  s.classList.toggle('more-right', s.scrollLeft < max - 2);
+}
+$('#board-scroll').addEventListener('scroll', updateEdgeFades, { passive: true });
+window.addEventListener('resize', updateEdgeFades);
+
 function renderBoard() {
   if (!settings.showTodos) return;
   const scroller = $('#board-scroll');
@@ -391,6 +414,7 @@ function renderBoard() {
   if (pendingScroll === 'end') scroller.scrollLeft = scroller.scrollWidth; // Today + Later in view
   else if (pendingScroll === 'start') scroller.scrollLeft = 0; // Older + first days in view
   else scroller.scrollLeft = scrollLeft;
+  updateEdgeFades();
   pendingScroll = null;
 
   for (const body of scroller.querySelectorAll('.task-body')) {
@@ -497,9 +521,11 @@ $('#board-scroll').addEventListener('wheel', (e) => {
 
 $('#nt-settings-btn').addEventListener('click', () => {
   const form = $('#nt-settings form');
+  form.elements.theme.value = settings.theme;
   form.elements.position.value = settings.position;
   form.elements.showTodos.checked = settings.showTodos;
   form.elements.showShortcuts.checked = settings.showShortcuts;
+  form.elements.showBookmarks.checked = settings.showBookmarks;
   syncBytesInUse().then((bytes) => {
     $('#nt-sync-usage').textContent = `Tasks, shortcuts and settings sync with your Chrome profile: ${(bytes / 1024).toFixed(1)} KB of ${SYNC_QUOTA / 1024} KB used.`;
   });
@@ -509,9 +535,13 @@ $('#nt-settings-btn').addEventListener('click', () => {
 // Changes apply live so you can see the layout while choosing.
 $('#nt-settings form').addEventListener('change', (e) => {
   const { name } = e.target;
-  if (name === 'position') updateSettings({ position: e.target.value });
+  if (name === 'theme') {
+    window.applyTheme(e.target.value);
+    updateSettings({ theme: e.target.value });
+  } else if (name === 'position') updateSettings({ position: e.target.value });
   else if (name === 'showTodos') updateSettings({ showTodos: e.target.checked });
   else if (name === 'showShortcuts') updateSettings({ showShortcuts: e.target.checked });
+  else if (name === 'showBookmarks') updateSettings({ showBookmarks: e.target.checked });
 });
 
 // Delete buttons ask in a confirmation popup first. They delete on every synced
