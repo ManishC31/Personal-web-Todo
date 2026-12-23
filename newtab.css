@@ -264,3 +264,11 @@ html, body.newtab { height: 100%; }
 .td-foot .td-hint { margin-right: auto; }
 .td-foot .danger { border-radius: 999px; padding: 7px 16px; }
 .td-foot .primary { border-radius: 999px; padding: 8px 22px; font-weight: 600; }
+
+/* ---------- Confirmation popup ---------- */
+
+.confirm-dialog { width: min(420px, calc(100vw - 32px)); padding: 20px; border-radius: 14px; }
+.confirm-dialog form { gap: 12px; }
+.confirm-dialog p { line-height: 1.5; font-size: 13.5px; }
+.confirm-dialog menu button { border-radius: 999px; padding: 7px 16px; }
+.confirm-dialog .danger-fill { font-weight: 600; }

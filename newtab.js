@@ -503,64 +503,53 @@ $('#nt-settings form').addEventListener('change', (e) => {
   else if (name === 'showShortcuts') updateSettings({ showShortcuts: e.target.checked });
 });
 
-// Delete buttons: the first click arms the button, a second click within a few
-// seconds deletes. Deletes on every synced device; projects, shortcuts and
-// settings stay.
-function confirmTwiceButton(btn, { label, count, confirmText, run, doneText }) {
-  let armedUntil = 0;
-  let timer = 0;
-  const reset = () => {
-    armedUntil = 0;
-    btn.classList.remove('danger-fill');
-    btn.textContent = label;
-  };
+// Delete buttons ask in a confirmation popup first. They delete on every synced
+// device; projects, shortcuts and settings stay.
+async function confirmDelete({ title, message, confirmLabel }) {
+  const dlg = $('#confirm-dialog');
+  $('#cd-title').textContent = title;
+  $('#cd-message').textContent = message;
+  $('#cd-confirm').textContent = confirmLabel;
+  const closed = openDialog(dlg);
+  dlg.querySelector('button[value="cancel"]').focus(); // Enter shouldn't delete by accident
+  return (await closed) === 'confirm';
+}
+
+const plural = (n) => `${n} task${n === 1 ? '' : 's'}`;
+
+function deleteButton(btn, { count, title, message, confirmLabel, run }) {
   btn.addEventListener('click', async () => {
     const n = count();
     if (!n) {
       toast('There are no tasks to delete');
       return;
     }
-    if (Date.now() > armedUntil) {
-      armedUntil = Date.now() + 5000;
-      btn.classList.add('danger-fill');
-      btn.textContent = confirmText(n);
-      clearTimeout(timer);
-      timer = setTimeout(reset, 5000);
-      return;
-    }
-    clearTimeout(timer);
-    reset();
+    if (!(await confirmDelete({ title, message: message(n), confirmLabel: confirmLabel(n) }))) return;
     btn.disabled = true;
     try {
       await run();
       expandedIds.clear();
-      toast(doneText(n));
+      toast(`Deleted ${plural(n)}`);
     } finally {
       btn.disabled = false;
     }
   });
-  $('#nt-settings').addEventListener('close', () => {
-    clearTimeout(timer);
-    reset();
-  });
 }
 
-const plural = (n) => `${n} task${n === 1 ? '' : 's'}`;
-
-confirmTwiceButton($('#nt-delete-done'), {
-  label: 'Delete completed tasks',
+deleteButton($('#nt-delete-done'), {
   count: () => data.todos.filter((t) => t.done).length,
-  confirmText: (n) => `Click again to delete ${plural(n)}`,
+  title: 'Delete completed tasks?',
+  message: (n) => `${plural(n)} you've finished will be deleted on all your synced devices. Open tasks stay. This can't be undone.`,
+  confirmLabel: (n) => `Delete ${plural(n)}`,
   run: deleteCompletedTodos,
-  doneText: (n) => `Deleted ${plural(n)}`,
 });
 
-confirmTwiceButton($('#nt-delete-all'), {
-  label: 'Delete all tasks',
+deleteButton($('#nt-delete-all'), {
   count: () => data.todos.length,
-  confirmText: (n) => `Click again to delete all ${plural(n)}`,
+  title: 'Delete all tasks?',
+  message: (n) => `All ${plural(n)} will be deleted on all your synced devices. Shortcuts and settings stay. This can't be undone.`,
+  confirmLabel: (n) => `Delete all ${plural(n)}`,
   run: deleteAllTodos,
-  doneText: (n) => `Deleted ${plural(n)}`,
 });
 
 // Shortcuts copied from Chrome's own New Tab page by tools/export-chrome-shortcuts.py,

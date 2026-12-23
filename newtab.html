@@ -73,6 +73,17 @@
     </form>
   </dialog>
 
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <form method="dialog">
+      <h3 id="cd-title">Delete tasks?</h3>
+      <p id="cd-message" class="muted"></p>
+      <menu>
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button value="confirm" class="danger-fill" id="cd-confirm">Delete</button>
+      </menu>
+    </form>
+  </dialog>
+
   <dialog id="nt-settings">
     <form method="dialog">
       <h3>Customize new tab</h3>

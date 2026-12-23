@@ -85,7 +85,7 @@ with **Extensions** (or **Sync everything**) in Chrome's settings.
   - **+ Add task** next to the date range opens the same box with a **Date** field, for any date, however far
     ahead. If that day isn't on screen, a message tells you where it went.
 - You can hide the shortcuts (⚙ → *Show shortcuts*) or the task board (⚙ → *Show tasks by day*).
-- **Delete completed tasks / Delete all tasks:** ⚙ → click the button, then click again within 5 seconds to confirm.
+- **Delete completed tasks / Delete all tasks:** ⚙ → click the button and confirm in the popup.
   It removes the finished tasks (or every task) on all your synced devices, including old finished ones; projects,
   shortcuts and settings stay. It can't be undone.
 - There's no search box on purpose: type in the address bar to search, as you would on any page.
